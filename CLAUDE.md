@@ -28,7 +28,8 @@ The full business brief and the money model are in [`docs/brief.md`](docs/brief.
 | Agent harness | Claude Code: this `CLAUDE.md`, one `CLAUDE.md` per project, `.claude/agents/`, `templates/` | Skills are added under `.claude/skills/` when a step repeats three times. |
 | Runtime | Node 24 + TypeScript for 02/03/04, Vite + Three.js + GSAP for 01, PostgreSQL for 02 | Carried over from the owner's working projects (see `docs/sources.md`); confirmed in ADR-0001. |
 | Chat channels | Telegram Bot API; WhatsApp (provider is an open decision, see §9) | Only project 03 talks to chat users. |
-| Hosting | Hostinger VPS (as the owner's other apps), one deploy per project | Owner decision before first deploy. |
+| Hosting | One **Hostinger VPS KVM 2** (2 vCPU, 8 GB RAM, 100 GB NVMe), EU data centre, dedicated to Excalibur BCR; each project its own process, user and subdomain behind nginx | ADR-0002. Deploy over SSH with CLIs, not the Hostinger MCP (rule 8). Upgrade in place to KVM 4 when needed. |
+| Languages | **English** (main), **Dutch** (second), **Polish** (third) in all four projects | ADR-0003. Keys in English; every user-facing text in all three. |
 | Runtime evidence | Server logs + `runtime-report.md` files; error tracker optional later | Every incident gets a templated runtime report. |
 | CLIs over MCP | `git`, `gh`, `npm`, `psql`, `node` scripts | Rule 8: prefer on-demand CLIs. |
 
@@ -201,14 +202,17 @@ Every artifact and every step is held to these. The one-line meanings are how *t
 
 ## 9. Open decisions (owner)
 
-Recorded here until each becomes an ADR:
+Geo answered on 5 December 2026:
 
-1. **One repo or four?** ADR-0001 proposes one repo with four independent projects (shared contracts and harness, separate deploys). Splitting later is cheap.
-2. **WhatsApp provider**: WhatsApp Cloud API (official, needs Meta business verification) vs the unofficial web client used in the Beent bot.
-3. **Languages** of the website and CRM (NL + EN at least; RO for freelancers?).
-4. **Hosting** and domain for each project.
-5. **Model provider** for the agents (rule 3 applies); the Smart Invoice source used OpenAI, MAPEX used Claude.
-6. **Website assets**: Excalibur BCR logo, photos of real sites, and which project showcases may be published.
+| # | Decision | Answer | Where recorded |
+|---|---|---|---|
+| 1 | One repo or four? | Open: ADR-0001 proposes one repo, four independent projects | ADR-0001 (proposed) |
+| 2 | WhatsApp | **Number comes later.** Build Telegram first; WhatsApp behind a switch, provider chosen when the number arrives (Cloud API preferred) | `projects/03-smart-invoice/BRIEF.md` |
+| 3 | Languages | **English main, Dutch second, Polish third** | ADR-0003 |
+| 4 | Hosting | **Hostinger.** Recommendation: one dedicated VPS KVM 2, EU | ADR-0002 (proposed, Geo buys the plan) |
+| 5 | Model provider for agents | Open (rule 3 applies) | — |
+| 6 | Logo and photos | **None yet.** Build with clearly marked placeholders; the design ticket includes a logo brief | `projects/01-website/BRIEF.md` |
+| 7 | Domain name | Open: needed before the first deploy | — |
 
 ## 10. Reading order for a new session
 
