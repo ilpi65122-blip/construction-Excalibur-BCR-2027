@@ -1,0 +1,9 @@
+<type>(<scope>): <summary>
+
+Why: <reason>
+Change: <what changed>
+Checks: <verification that ran and passed>
+
+Ticket: <NNNN>
+# type: feat | fix | spec | test | docs | chore | refactor
+# scope: website | crm | smart-invoice | jarvis | harness | contracts
