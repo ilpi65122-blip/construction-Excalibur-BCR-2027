@@ -51,9 +51,14 @@ chat message ─► collector ─► parser (AI) ─► draft (code recomputes a
 - Retry only the step that failed; a failure is reported in chat with what to do by hand.
 - Chat text is untrusted input (trust boundary); it can never change the bot's rules.
 
+## Channels and languages
+
+- **Telegram first.** The WhatsApp number comes later (Geo, 5 December 2026), so WhatsApp is built behind a switch (`whatsapp.enabled=false`) on the same message interface; the provider (WhatsApp Cloud API preferred, as it is official and needs no headless browser) is chosen in an ADR when the number arrives.
+- Replies in English, Dutch or Polish: the language of the sender's last message, else the profile language (ADR-0003). Documents use the recipient's language.
+
 ## Stack (proposed, ADR before code)
 
-Node 24 + TypeScript, Telegram Bot API, WhatsApp provider per open decision, a small job queue in the CRM's PostgreSQL or SQLite (no Redis unless needed), PDF via a template renderer. Talks to the CRM only through `docs/contracts/crm-write-api.md`.
+Node 24 + TypeScript, Telegram Bot API, WhatsApp later (see above), a small job queue in the CRM's PostgreSQL or SQLite (no Redis unless needed), PDF via a template renderer. Talks to the CRM only through `docs/contracts/crm-write-api.md`.
 
 ## Source
 
