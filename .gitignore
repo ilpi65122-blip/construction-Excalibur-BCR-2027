@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+test-results/
+playwright-report/
+.storage/
+.pgdata/
+invoices/
+*.pdf
+.DS_Store
+Thumbs.db
