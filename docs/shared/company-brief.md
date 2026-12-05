@@ -1,6 +1,6 @@
 ---
 owner: Geo
-home: repo
+home: hub repo · docs/shared (synced to every repo)
 readers: AI → AI, AI → human
 shape: templates/brief.md
 gate: human sign-off
@@ -65,4 +65,4 @@ Payroll for employees, bookkeeping/VAT filing (export to the accountant instead)
 
 ## Sources
 
-The owner's existing working projects are the model for the CRM, Smart Invoice and JARVIS (see `docs/sources.md`). The website follows the structure of a reference video (see `projects/01-website/BRIEF.md`).
+The owner's existing working projects are the model for the CRM, Smart Invoice and JARVIS (see `docs/shared/sources.md`). The website follows the structure of a reference video (see `BRIEF.md` in the hub repo).

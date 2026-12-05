@@ -12,4 +12,4 @@ status: draft
 | # | Severity (blocker/major/minor) | File:line | Finding | Evidence | What was done |
 |---|---|---|---|---|---|
 
-<!-- Example row: 1 | major | projects/02-crm/src/invoice.ts:88 | total typed, not computed | test X passes with wrong rate | fixed in commit abc123 -->
+<!-- Example row: 1 | major | src/invoice.ts:88 | total typed, not computed | test X passes with wrong rate | fixed in commit abc123 -->

@@ -52,4 +52,4 @@ Leave behind: real-estate agents and market pool; the fast tier on a small model
 
 ## Website model — TikTok `@webloved` video 7712937739099835670 ("VIGA")
 
-Watched in full on 5 December 2026 (TikTok signed in on Geo's PC), together with the creator's caption listing the eight techniques. The observed section order is recorded in `projects/01-website/BRIEF.md`. Nothing from it is copied: no name, logo, photos, text, livery or code.
+Watched in full on 5 December 2026 (TikTok signed in on Geo's PC), together with the creator's caption listing the eight techniques. The observed section order is recorded in `BRIEF.md` of the hub repo. Nothing from it is copied: no name, logo, photos, text, livery or code.
