@@ -14,7 +14,7 @@ status: draft
 <numbered rules; each testable>
 ## Edge cases
 ## Data
-<entities, fields, units — names from docs/glossary.md only>
+<entities, fields, units — names from docs/shared/glossary.md only>
 ## Interfaces
 <endpoints / contracts touched, with version>
 ## Worked example

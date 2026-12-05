@@ -1,6 +1,6 @@
 ---
 owner: Geo
-home: repo
+home: hub repo · docs/shared/contracts (synced to every repo)
 readers: AI → AI
 shape: contract index
 gate: human sign-off per contract

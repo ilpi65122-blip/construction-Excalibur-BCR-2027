@@ -50,12 +50,12 @@ English (default), Dutch, Polish — `/en/`, `/nl/`, `/pl/` with a switcher and 
 
 - Works on a phone first; reduced-motion and low-power fallback (static images, no WebGL) with the same content.
 - First content visible in under 2.5 s on 4G; 3D assets lazy-loaded.
-- Showcases are **published from the CRM** only after JARVIS proposes and Geo approves (contract `docs/contracts/website-showcase-feed.md`).
-- Contact and freelancer forms post to the CRM lead endpoint (contract `docs/contracts/crm-lead-intake.md`); no lead data stored on the website server.
+- Showcases are **published from the CRM** only after JARVIS proposes and Geo approves (contract `docs/shared/contracts/website-showcase-feed.md`).
+- Contact and freelancer forms post to the CRM lead endpoint (contract `docs/shared/contracts/crm-lead-intake.md`); no lead data stored on the website server.
 
 ## Stack (proposed, ADR before code)
 
-Vite + TypeScript, Three.js for the 3D scenes, GSAP ScrollTrigger for scroll timing, static build served by nginx on the Excalibur VPS (ADR-0002). Content in Markdown/JSON per language in the repo; showcases from the feed.
+Vite + TypeScript, Three.js for the 3D scenes, GSAP ScrollTrigger for scroll timing, static build served by nginx on the Excalibur VPS at `www.excalibur-bcr.nl` (ADR-0002, ADR-0004). Content in Markdown/JSON per language in the repo; showcases from the feed.
 
 ## Needs from Geo
 

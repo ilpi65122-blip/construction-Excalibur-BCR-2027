@@ -22,4 +22,4 @@ depends_on: [<ticket ids>]
 
 ## Next tickets this unblocks
 
-<!-- Example: docs/tickets/0001-domain-glossary-and-data-model.md -->
+<!-- Example: docs/tickets/CRM-0001-domain-glossary-and-data-model.md in the CRM repo -->

@@ -1,6 +1,6 @@
 ---
 owner: Geo
-home: repo
+home: hub repo · docs/shared (synced to every repo)
 readers: AI → AI, AI → human
 shape: templates/adr.md
 gate: human sign-off
@@ -30,7 +30,7 @@ Source: hostinger.com/pricing/vps-hosting, checked 5 December 2026. Prices chang
 ## Decision
 
 - Buy **one KVM 2** VPS, **EU data centre** (GDPR; Netherlands or nearest EU option), Ubuntu LTS, dedicated to Excalibur BCR.
-- On it: nginx (TLS via Let's Encrypt) in front of four subdomains, e.g. `www.` (website, static files), `crm.` (CRM web + API), `bot.` (Smart Invoice webhook), `jarvis.` (JARVIS, login required); PostgreSQL for the CRM; each project as its own system user and systemd service.
+- On it: nginx (TLS via Let's Encrypt) in front of the addresses in ADR-0004: `www.excalibur-bcr.nl` (website, static files), `crm.excalibur-bcr.online` (CRM web + API), `bot.excalibur-bcr.online` (Smart Invoice webhooks), `jarvis.excalibur-bcr.online` (JARVIS, login required); PostgreSQL for the CRM; each repo deployed as its own system user and systemd service.
 - Nightly `pg_dump` + file backup copied off the server; Hostinger snapshot before every release.
 - Deploy by SSH with scripts in each project (`deploy/`), not through the Hostinger MCP (rule 8).
 

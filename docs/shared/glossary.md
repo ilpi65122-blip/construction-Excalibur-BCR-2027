@@ -1,6 +1,6 @@
 ---
 owner: Geo
-home: repo
+home: hub repo · docs/shared (synced to every repo)
 readers: AI → AI
 shape: glossary (term · meaning · code name)
 gate: human sign-off

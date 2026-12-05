@@ -17,4 +17,4 @@ status: draft
 ## Alternatives
 ## Consequences
 
-<!-- Example: ADR-0001 in docs/adr/. -->
+<!-- Example: docs/shared/adr/0001-four-repositories-with-a-hub.md -->
