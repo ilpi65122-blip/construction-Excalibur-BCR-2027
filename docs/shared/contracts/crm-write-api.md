@@ -5,7 +5,7 @@ readers: AI → AI
 shape: contract (conventions C1–C9 in README.md)
 gate: human sign-off
 status: signed (Geo, 7 December 2026)
-version: v1 (rev. 1, HUB-0008: staff project and freelancer lists)
+version: v1 (rev. 2, HUB-0009: value lists, field error codes, WA-09)
 ticket: HUB-0002
 producer: 02 CRM
 consumer: 03 Smart Invoice
@@ -50,6 +50,16 @@ Roles `bookkeeper` and `freelancer` users have no staff actor in v1.
 ## Endpoints
 
 All paths are relative to the base. Bodies and answers use the formats in C3. Field tables are the whitelist (C4).
+
+### Value lists used on this door
+
+| Value | Allowed values | Where |
+|---|---|---|
+| `unit` | `hour`, `m2`, `m1`, `piece` | activity and buy-rate answers (data model `activity.unit`, `rateLine.unit`) |
+| field error `code` in `400 invalid` | `required` (missing), `invalidFormat` (wrong type or shape, e.g. a quantity with 3 decimals or a bad date), `tooLarge` (above the limit, or more digits than a quantity holds), `tooSmall` (at or below the minimum, e.g. `hours` `"0.00"`, or text empty after trimming), `unknownField` (field not in the whitelist, C4) | `error.fields[].code` (README C5) |
+| `flags` | `dayOver12h`, `weekOver60h` | timesheet read (§2) |
+
+Rules for `400 invalid`: when a body has unknown fields, only those are reported (`unknownField`), nothing else is checked; otherwise every missing required field and every bad field is reported in one answer. A malformed id in the **path** is `404 notFound`, like an unknown one (never `400`). `flags` is always present in the timesheet read, as an empty list when there is no warning (the one exception to C3's "absent, never empty").
 
 ### 1. Linking a chat to a person
 
@@ -188,7 +198,7 @@ The CRM creates the `timesheet` row on the first entry. Validation, each with it
 | `defectNotOnProject` | `defectId` belongs to another project |
 | `nothingToConfirm` | confirm on a timesheet with no entries and no measurements |
 
-Hours over the soft thresholds are **accepted** and appear in `flags` (Q6). The CRM never changes a quantity or hour the bot sends; it stores it or refuses it.
+Hours over the soft thresholds are **accepted** and appear in `flags` of the timesheet read (§2), not in the write answer, which is the entry or measurement alone (Q6). The CRM never changes a quantity or hour the bot sends; it stores it or refuses it.
 
 ### 4. Corrections of frozen weeks
 
@@ -322,7 +332,7 @@ Both sides run every case (C9). CRM: real API against a synthetic database. Smar
 | WA-06 | entry in an open week | `201`, `confirmedAt` cleared | shows read-back before asking to confirm |
 | WA-07 | entry in a submitted week | `409 weekNotOpen`, nothing stored | offers a correction |
 | WA-08 | entry without assignment / outside week / foreign activity / measurement on hour activity | the four `409` codes | each mapped to a message in en, nl, pl |
-| WA-09 | 13 h on one day | `201` with `flags: ["dayOver12h"]` | warns the person, keeps the entry |
+| WA-09 | 13 h on one day | `201` with the entry as in the timesheet read (no `flags`); the next timesheet read has `flags: ["dayOver12h"]` | reads the timesheet back, warns the person, keeps the entry |
 | WA-10 | same `Idempotency-Key` twice | one record, same answer; different body → `409 idempotencyKeyReused` | retries reuse the key |
 | WA-11 | correction of a locked W10 measurement on W12 | booked in W12 regular register, priced at W10 (−2.00 × 28.00 = −€ 56.00 sell, −2.00 × 18.00 = −€ 36.00 buy) | — |
 | WA-12 | correction of an entry in an open week | `409 targetNotFrozen` | edits instead |
@@ -344,6 +354,7 @@ Both sides run every case (C9). CRM: real API against a synthetic database. Smar
 |---|---|---|---|
 | v1 | HUB-0002 | first version, signed by Geo 7 December 2026 | — |
 | v1 rev. 1 | HUB-0008 | `GET /projects` (list) and `GET /projects/{projectId}/freelancers` (staff only), tests WA-21–23; data model fields from CRM-0003 marked as present | yes: two new read endpoints, nothing removed or changed (C4) |
+| v1 rev. 2 | HUB-0009 | value lists (`unit`, field error codes, `flags`), `400 invalid` reporting rules, WA-09 corrected to match §3 (the write answer is the entry; flags come from the timesheet read). All checked against the CRM code on main (`src/api/bot/door.ts`, `src/api/bot/reads.ts`) | yes: writes down what both sides already do; no field, endpoint or rule changed |
 
 ## What this unblocks
 
