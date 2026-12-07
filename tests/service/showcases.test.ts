@@ -184,4 +184,41 @@ describe('website-showcase-feed v1, website side', () => {
     expect(after).toHaveLength(1);
     expect(after).not.toContain(before[0]);
   });
+
+  it('a second edit in the same second (same updatedAt, new ETag) still replaces the copy', async () => {
+    const cfg = cfgFor();
+    const state = new State();
+    const etag: { value?: string } = {};
+    await syncShowcases(cfg, state, etag, { fetchImpl: fakeFetch([feedAnswer([item()], '"v1"')]).impl });
+    const again = item({
+      summary: { en: 'Walls and ceilings.', nl: 'Wanden en plafonds.', pl: 'Ściany i sufity.' },
+    });
+    const rebuild = vi.fn(async () => {});
+    expect(
+      await syncShowcases(cfg, state, etag, {
+        fetchImpl: fakeFetch([feedAnswer([again], '"v2"')]).impl,
+        rebuild,
+      }),
+    ).toBe(true);
+    const copy = JSON.parse(readFileSync(join(cfg.contentDir, readdirSync(cfg.contentDir)[0]), 'utf8'));
+    expect(copy.summary.en).toBe('Walls and ceilings.');
+    expect(rebuild).toHaveBeenCalledOnce();
+    expect(etag.value).toBe('"v2"');
+  });
+
+  it('an unchanged item in a changed feed is not rewritten', async () => {
+    const cfg = cfgFor();
+    const state = new State();
+    await syncShowcases(cfg, state, {}, { fetchImpl: fakeFetch([feedAnswer([item()])]).impl });
+    const rebuild = vi.fn(async () => {});
+    expect(
+      await syncShowcases(
+        cfg,
+        state,
+        {},
+        { fetchImpl: fakeFetch([feedAnswer([item()], '"v9"')]).impl, rebuild },
+      ),
+    ).toBe(false);
+    expect(rebuild).not.toHaveBeenCalled();
+  });
 });
