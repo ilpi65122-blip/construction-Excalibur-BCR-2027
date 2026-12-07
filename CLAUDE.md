@@ -10,7 +10,7 @@
 1. **The public website** of Excalibur BCR, served at `www.excalibur-bcr.nl` (ADR-0004). Brief: [`BRIEF.md`](BRIEF.md).
 2. **The hub**: the only place where shared files are edited — `docs/shared/` (BLUEPRINT, STANDARD, company brief, glossary, sources, cross-project ADRs, contracts), `templates/`, `.claude/agents/`, `.github/`. `scripts/sync-shared.ps1` copies them to the sibling repos.
 
-Status on 5 December 2026: **blueprint only**, no application code. First cross-project step: sprint 00 (`docs/sprints/sprint-00-foundations.md`); first ticket is `CRM-0001` in the CRM repo.
+Status on 7 December 2026: the website is built but **not live** (`docs/sprints/website-build-01.md`). Code: `src/` (Astro static site), `service/` (site service at `/api/`), `locales/`, `content/`, `tests/`, `deploy/`. Commands: `npm run dev`, `npm test`, `npm run e2e`, `npm run typecheck`, `npm run lint`, `npm run build:production` (fails while placeholders remain), `node scripts/visual-check.mjs`.
 
 ## Website rules
 
