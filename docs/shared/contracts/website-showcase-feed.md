@@ -5,7 +5,7 @@ readers: AI → AI
 shape: contract (conventions C1–C9 in README.md)
 gate: human sign-off
 status: signed (Geo, 7 December 2026)
-version: v1
+version: v1 (rev. 1, HUB-0011: rate limit per scope, ETag precision)
 ticket: HUB-0005
 producer: 02 CRM
 consumer: 01 Website (site service)
@@ -26,14 +26,14 @@ Source: CRM data model (`construction-Exc-BCR-CRM` · `specs/data-model.md`, sig
 | Base | `https://crm.excalibur-bcr.online/api/v1/showcases` |
 | Token | `CRM_TOKEN_WEBSITE`, held in the website's site service env only (same token as `crm-lead-intake.md`, scope `showcases:read`) |
 | Caller | the site service (defined in `crm-lead-intake.md`), never a browser |
-| Rate limit | 30 requests per minute per token |
+| Rate limit | 30 requests per minute per token and per scope (`leads:create` and `showcases:read` are counted separately); image downloads are not counted but still need a valid token with `showcases:read` |
 | Sync | every 15 minutes, plus on each website build/deploy |
 
 ## Endpoints
 
 ### `GET /showcases`
 
-All `published` showcases, one page (the list is small; up to 200 items, no paging in v1). Supports `ETag` / `If-None-Match`: an unchanged feed answers `304` with no body.
+All `published` showcases, one page (the list is small; up to 200 items, no paging in v1). Supports `ETag` / `If-None-Match`: an unchanged feed answers `304` with no body. `updatedAt` is sent in whole seconds, but the ETag is computed from the exact stored times, so a second edit within the same second still changes the ETag; the site service must compare ETags (or re-read on a changed ETag), not only `updatedAt`.
 
 ```json
 {
@@ -106,6 +106,13 @@ C5 codes. No contract-specific `409`. `304 Not Modified` is a success.
 ## Known gap (not in v1)
 
 The website brief (section 5) wants a day counter and phase ticks "from a real showcase project". The data model's `showcase` has no duration or phase fields, so v1 cannot carry them; the website uses static content for that section until a CRM ticket adds them and this contract gets an additive v1 field (C4).
+
+## Revisions
+
+| Rev. | Ticket | Change | Compatible |
+|---|---|---|---|
+| v1 | HUB-0005 | first version, signed by Geo 7 December 2026 | — |
+| v1 rev. 1 | HUB-0011 | rate limit counted per token and per scope, image downloads uncounted but token-checked; ETag covers exact edit times while `updatedAt` stays at whole seconds. Checked against the CRM website door (`src/api/website/door.ts`, CRM-0045 in CRM PR 16) | yes: clarifies what the CRM does; nothing removed |
 
 ## What this unblocks
 

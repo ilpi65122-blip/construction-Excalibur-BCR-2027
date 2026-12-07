@@ -5,7 +5,7 @@ readers: AI → AI
 shape: contract (conventions C1–C9 in README.md)
 gate: human sign-off
 status: signed (Geo, 7 December 2026)
-version: v1
+version: v1 (rev. 1, HUB-0011: rate limit per scope, tabs allowed)
 ticket: HUB-0004
 producer: 02 CRM
 consumer: 01 Website (site service)
@@ -39,7 +39,7 @@ The browser ↔ site service part is website-internal and not part of this contr
 | Token | `CRM_TOKEN_WEBSITE`, held in the site service env only (C2) |
 | Token scopes | `leads:create` (and `showcases:read` for the showcase feed); nothing else |
 | Audit door | `door = website` (data model R7) |
-| Rate limit | 30 requests per minute per token |
+| Rate limit | 30 requests per minute per token and per scope (`leads:create` and `showcases:read` are counted separately); image downloads are not counted but still need a valid token with `showcases:read` |
 | Body limit | 16 KB |
 | Idempotency | `Idempotency-Key` required (C6); the site service makes one per form submission |
 
@@ -55,7 +55,7 @@ The browser ↔ site service part is website-internal and not part of this contr
 | message | string | no | ≤ 2,000 chars; the only free text this contract allows (data model) |
 | lang | lang | yes | the language of the page the form was on (`/en/`, `/nl/`, `/pl/`) |
 
-Every other field is refused (`400 invalid`, C4). Control characters other than line breaks are refused; HTML is stored as plain text and never rendered as HTML by the CRM.
+Every other field is refused (`400 invalid`, C4). Control characters other than line breaks and tabs are refused; HTML is stored as plain text and never rendered as HTML by the CRM.
 
 Example:
 
@@ -117,6 +117,13 @@ C5 codes only; no contract-specific `409`:
 | LI-08 | answer body | only `leadId`, `receivedAt` | ignores unknown fields |
 | LI-09 | message containing `<script>` | stored as plain text; CRM page shows it escaped | — |
 | LI-10 | 31st request in a minute | `429` with `Retry-After` | backs off within the 10 s budget |
+
+## Revisions
+
+| Rev. | Ticket | Change | Compatible |
+|---|---|---|---|
+| v1 | HUB-0004 | first version, signed by Geo 7 December 2026 | — |
+| v1 rev. 1 | HUB-0011 | rate limit counted per token and per scope, image downloads uncounted; tabs stay accepted in lead fields. Checked against the CRM website door (`src/api/website/door.ts`, CRM-0045 in CRM PR 16) | yes: clarifies what the CRM does; nothing removed |
 
 ## What this unblocks
 
