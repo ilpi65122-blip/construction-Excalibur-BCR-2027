@@ -49,6 +49,7 @@ describe('website-showcase-feed v1, website side', () => {
       /^\/showcases\/0193b6a8-000c-7000-8000-000000000001\/[0-9a-f]{16}\.jpg$/,
     );
     expect(copy.contractorName).toBeUndefined();
+    expect(copy.imageSizes).toEqual([[2400, 1600]]);
     expect(rebuild).toHaveBeenCalledOnce();
     expect(state.showcases.get(item().id)!.state).toBe('live');
     const auth = (f.calls[0].init!.headers as Record<string, string>).Authorization;
@@ -112,5 +113,75 @@ describe('website-showcase-feed v1, website side', () => {
     const copy = JSON.parse(readFileSync(join(cfg.contentDir, readdirSync(cfg.contentDir)[0]), 'utf8'));
     expect(copy.summary.en).toBe('Walls.');
     expect(state.showcases.get(item().id)!.imagesOk).toBe(false);
+  });
+
+  it('waits out a 429 on an image (Retry-After) instead of dropping the showcase', async () => {
+    const cfg = cfgFor();
+    const state = new State();
+    const waits: number[] = [];
+    let imageCalls = 0;
+    const f = fakeFetch([
+      (url: string) => {
+        if (url.endsWith('/showcases'))
+          return json(200, { generatedAt: 'x', items: [item()] }, { ETag: '"v1"' });
+        imageCalls += 1;
+        return imageCalls === 1
+          ? json(429, { error: { code: 'rateLimited' } }, { 'Retry-After': '7' })
+          : new Response(bytes, { status: 200 });
+      },
+    ]);
+    const sleep = async (ms: number) => {
+      waits.push(ms);
+    };
+    expect(await syncShowcases(cfg, state, {}, { fetchImpl: f.impl, sleep })).toBe(true);
+    expect(waits).toEqual([7000]);
+    expect(state.showcases.get(item().id)!.state).toBe('live');
+  });
+
+  it('spaces image downloads by SYNC_GAP_MS to stay under the door rate limit', async () => {
+    const cfg = cfgFor({ SYNC_GAP_MS: '3000' });
+    const state = new State();
+    const waits: number[] = [];
+    const photos = ['a', 'b', 'c'].map((x) => Buffer.from(`photo-${x}`));
+    const three = item({
+      images: photos.map((p, index) => ({
+        ...item().images[0],
+        index,
+        url: `https://crm.test/img/${index}`,
+        sha256: createHash('sha256').update(p).digest('hex'),
+      })),
+    });
+    const f = fakeFetch([
+      (url: string) =>
+        url.endsWith('/showcases')
+          ? json(200, { generatedAt: 'x', items: [three] })
+          : new Response(photos[Number(url.slice(-1))], { status: 200 }),
+    ]);
+    await syncShowcases(cfg, state, {}, { fetchImpl: f.impl, sleep: async (ms) => void waits.push(ms) });
+    expect(waits).toEqual([3000, 3000]);
+    expect(state.showcases.get(item().id)!.state).toBe('live');
+  });
+
+  it('removes a photo the CRM took off the showcase', async () => {
+    const cfg = cfgFor();
+    const state = new State();
+    await syncShowcases(cfg, state, {}, { fetchImpl: fakeFetch([feedAnswer([item()])]).impl });
+    const dir = join(cfg.imagesDir, item().id);
+    const before = readdirSync(dir);
+    const nb = Buffer.from('new-photo');
+    const changed = item({
+      updatedAt: '2027-06-01T00:00:00Z',
+      images: [{ ...item().images[0], sha256: createHash('sha256').update(nb).digest('hex') }],
+    });
+    const f = fakeFetch([
+      (url: string) =>
+        url.endsWith('/showcases')
+          ? json(200, { generatedAt: 'x', items: [changed] })
+          : new Response(nb, { status: 200 }),
+    ]);
+    await syncShowcases(cfg, state, {}, { fetchImpl: f.impl });
+    const after = readdirSync(dir);
+    expect(after).toHaveLength(1);
+    expect(after).not.toContain(before[0]);
   });
 });

@@ -12,6 +12,7 @@ export const cfgFor = (over: Record<string, string> = {}) => {
     SHOWCASE_CONTENT_DIR: join(d, 'content'),
     SHOWCASE_IMAGES_DIR: join(d, 'images'),
     RETRY_BUDGET_MS: '10000',
+    SYNC_GAP_MS: '0',
     ...over,
   });
 };

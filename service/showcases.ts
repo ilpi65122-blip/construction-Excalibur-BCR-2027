@@ -36,6 +36,8 @@ export interface LocalShowcase {
   contractorName?: string;
   imagePaths: string[];
   imageHashes: string[];
+  /** [width, height] per image, so the page reserves the space before the photo loads. */
+  imageSizes: [number, number][];
 }
 
 export const slugFor = (item: Pick<FeedItem, 'id' | 'title'>) =>
@@ -61,6 +63,35 @@ function readLocal(dir: string): Map<string, LocalShowcase> {
 export interface SyncDeps {
   fetchImpl?: typeof fetch;
   rebuild?: () => Promise<void>;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * One image download. The sync runs in the background, so it waits out 429 / 503 / network errors
+ * (C6: at most 3 retries, Retry-After or 1 s, 4 s, 16 s) instead of giving up on the showcase.
+ */
+async function fetchImage(
+  f: typeof fetch,
+  url: string,
+  headers: Record<string, string>,
+  sleep: (ms: number) => Promise<void>,
+): Promise<Buffer> {
+  const backoff = [1000, 4000, 16000];
+  for (let attempt = 0; ; attempt++) {
+    let r: Response | undefined;
+    try {
+      r = await f(url, { headers, signal: AbortSignal.timeout(30_000) });
+    } catch {
+      r = undefined;
+    }
+    if (r?.ok) return Buffer.from(await r.arrayBuffer());
+    const retryable = !r || r.status === 429 || r.status === 503;
+    if (!retryable || attempt >= 3) throw new Error(`image ${r?.status ?? 'network'}`);
+    const after = Number(r?.headers.get('retry-after') ?? 0) * 1000;
+    await sleep(Math.min(60_000, Math.max(backoff[attempt]!, after)));
+  }
 }
 
 /** One sync run. Returns true when the site's content changed (and a rebuild ran). */
@@ -71,6 +102,8 @@ export async function syncShowcases(
   deps: SyncDeps = {},
 ) {
   const f = deps.fetchImpl ?? fetch;
+  const sleep = deps.sleep ?? pause;
+  let downloads = 0;
   const auth = { Authorization: `Bearer ${cfg.crmToken}` };
   const now = new Date().toISOString();
   let res: Response;
@@ -130,9 +163,10 @@ export async function syncShowcases(
         continue;
       }
       try {
-        const r = await f(img.url, { headers: auth, signal: AbortSignal.timeout(30_000) });
-        const bytes = Buffer.from(await r.arrayBuffer());
-        if (!r.ok || createHash('sha256').update(bytes).digest('hex') !== img.sha256) throw new Error('hash');
+        // Space the downloads so a big sync stays under the CRM door's 30 requests a minute.
+        if (downloads++ > 0 && cfg.syncGapMs > 0) await sleep(cfg.syncGapMs);
+        const bytes = await fetchImage(f, img.url, auth, sleep);
+        if (createHash('sha256').update(bytes).digest('hex') !== img.sha256) throw new Error('hash');
         staged.push({ path, bytes, url: `${cfg.imagesUrlBase}/${item.id}/${name}` });
       } catch {
         imagesOk = false; // SF-08 / rule 3: a partial download does not go live
@@ -149,6 +183,9 @@ export async function syncShowcases(
     }
     mkdirSync(dir, { recursive: true });
     for (const s of staged) if (s.bytes.length) writeFileSync(s.path, s.bytes);
+    // A photo taken off the showcase in the CRM is no longer served by the website.
+    const keep = new Set(staged.map((s) => s.path));
+    for (const f of readdirSync(dir)) if (!keep.has(join(dir, f))) rmSync(join(dir, f), { force: true });
     const copy: LocalShowcase = {
       id: item.id,
       slug: have?.slug ?? slugFor(item),
@@ -160,6 +197,7 @@ export async function syncShowcases(
       ...(item.contractorName ? { contractorName: item.contractorName } : {}),
       imagePaths: staged.map((s) => s.url),
       imageHashes: item.images.map((i) => i.sha256),
+      imageSizes: item.images.map((i) => [i.width, i.height]),
     };
     writeFileSync(join(cfg.contentDir, `${copy.slug}.json`), JSON.stringify(copy, null, 2));
     state.showcases.set(item.id, {

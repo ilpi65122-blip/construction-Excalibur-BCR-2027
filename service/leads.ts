@@ -26,7 +26,9 @@ export function mapForm(
   endpoint: 'quote' | 'freelancer',
   raw: Record<string, unknown>,
 ): { body: LeadBody; errors: FieldError[] } {
-  const str = (k: string) => (typeof raw[k] === 'string' ? (raw[k] as string).trim() : '');
+  // A tab (pasted from a spreadsheet) becomes a space: the contract refuses control characters other than line breaks.
+  const str = (k: string) =>
+    typeof raw[k] === 'string' ? (raw[k] as string).replace(/\t/g, ' ').trim() : '';
   const lang = LANGS.has(str('lang')) ? (str('lang') as Lang) : 'en';
   const body: LeadBody = {
     kind: endpoint === 'quote' ? 'quote' : 'freelancerApplication',
@@ -36,14 +38,15 @@ export function mapForm(
   };
   for (const k of ['phone', 'companyName', 'message'] as const) if (str(k)) body[k] = str(k); // absent, never "" (C3)
   const errors: FieldError[] = [];
+  // Limits count characters (code points), as the CRM does, so an emoji or Polish letter counts once.
+  const len = (v: string) => [...v].length;
   if (body.name.length < 1) errors.push({ field: 'name', code: 'required' });
-  if (body.name.length > 120) errors.push({ field: 'name', code: 'tooLong' });
+  if (len(body.name) > 120) errors.push({ field: 'name', code: 'tooLong' });
   if (!isEmail(body.email)) errors.push({ field: 'email', code: 'invalid' });
-  if (body.phone && (body.phone.length > 32 || !/^[0-9 +\-()]+$/.test(body.phone)))
+  if (body.phone && (len(body.phone) > 32 || !/^[0-9 +\-()]+$/.test(body.phone)))
     errors.push({ field: 'phone', code: 'invalid' });
-  if (body.companyName && body.companyName.length > 160)
-    errors.push({ field: 'companyName', code: 'tooLong' });
-  if (body.message && body.message.length > 2000) errors.push({ field: 'message', code: 'tooLong' });
+  if (body.companyName && len(body.companyName) > 160) errors.push({ field: 'companyName', code: 'tooLong' });
+  if (body.message && len(body.message) > 2000) errors.push({ field: 'message', code: 'tooLong' });
   for (const [k, v] of Object.entries(body))
     if (typeof v === 'string' && CONTROL.test(v)) errors.push({ field: k, code: 'invalid' });
   return { body, errors };
