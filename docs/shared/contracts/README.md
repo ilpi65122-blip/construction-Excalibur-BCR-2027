@@ -27,7 +27,7 @@ A contract is the **only** thing one project may assume about another. Each cont
 |---|---|---|---|---|---|
 | [`crm-write-api.md`](crm-write-api.md) | v1 | Smart Invoice → CRM | Bot creating timesheets / productiebonnen | HUB-0002 | signed (Geo, 7 Dec 2026) |
 | [`jarvis-read-doors.md`](jarvis-read-doors.md) | v1 | CRM, Smart Invoice, Website → JARVIS | JARVIS signals | HUB-0003 | signed (Geo, 7 Dec 2026) |
-| `crm-lead-intake.md` | v1 | Website → CRM | Website contact form | HUB-0004 | to write |
+| [`crm-lead-intake.md`](crm-lead-intake.md) | v1 | Website → CRM | Website contact form | HUB-0004 | signed (Geo, 7 Dec 2026) |
 | `website-showcase-feed.md` | v1 | CRM → Website | Website showcases | HUB-0005 | to write |
 
 Every contract is written against the signed CRM data model (`construction-Exc-BCR-CRM` · `specs/data-model.md`, signed 7 December 2026) and uses the glossary code names. A contract never exposes more than the data model's *Read* and *Interfaces* lines allow.
