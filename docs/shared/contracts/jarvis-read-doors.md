@@ -5,7 +5,7 @@ readers: AI → AI
 shape: contract (conventions C1–C9 in README.md)
 gate: human sign-off
 status: signed (Geo, 7 December 2026)
-version: v1 (rev. 2, HUB-0013: optional C1 lastOkSyncAt; rev. 1 HUB-0012: optional fields on A9 lines and A12, resume overlap)
+version: v1 (rev. 3, HUB-0014: A16 deletions; rev. 2, HUB-0013: optional C1 lastOkSyncAt; rev. 1 HUB-0012: optional fields on A9 lines and A12, resume overlap)
 ticket: HUB-0003
 producers: 02 CRM, 03 Smart Invoice, 01 Website (site service)
 consumer: 04 JARVIS
@@ -35,7 +35,7 @@ Source: CRM data model (`construction-Exc-BCR-CRM` · `specs/data-model.md`, sig
 | Website | `https://www.excalibur-bcr.nl/api/v1/jarvis/` | `WEB_TOKEN_JARVIS` | `jarvis:read` |
 
 5. **Pace.** JARVIS reads on a schedule (default every 15 minutes, full re-read nightly). Rate limit 60 requests per minute per door. A door that is down is itself a signal (JARVIS records it and retries next run, C6).
-6. **Incremental reads.** Lists marked *incremental* accept `updatedSince` (C7). Records on these lists are never hard-deleted (data model: archived instead), so `updatedSince` misses nothing. Timesheet entries and measurements **can** be deleted while a week is open, so they are read per week register as a full set (§A7, §A8) and replace JARVIS's copy; the CRM bumps a register's `updatedAt` whenever anything inside it changes, so JARVIS knows which weeks to re-read. A register's `updatedAt` never moves backwards, but it is stamped before the CRM's transaction commits, so a change can become visible with an `updatedAt` slightly older than the last one a reader saw: an incremental reader resumes `updatedSince` with an overlap (JARVIS uses 5 minutes) and de-duplicates by id.
+6. **Incremental reads.** Lists marked *incremental* accept `updatedSince` (C7). Records on these lists are never hard-deleted (data model: archived instead), except three kinds the CRM may delete: invoice **drafts** (A9; an issued invoice is never deleted, R20), costs (A10) and payments (A11). Each such delete leaves a tombstone listed by A16, so `updatedSince` on A9–A11 plus A16 misses nothing; JARVIS drops the listed ids from its copy. Timesheet entries and measurements **can** be deleted while a week is open, so they are read per week register as a full set (§A7, §A8) and replace JARVIS's copy; the CRM bumps a register's `updatedAt` whenever anything inside it changes, so JARVIS knows which weeks to re-read. A register's `updatedAt` never moves backwards, but it is stamped before the CRM's transaction commits, so a change can become visible with an `updatedAt` slightly older than the last one a reader saw: an incremental reader resumes `updatedSince` with an overlap (JARVIS uses 5 minutes) and de-duplicates by id.
 
 ## A. CRM door
 
@@ -58,6 +58,7 @@ All lists use C7 paging. Every item also has `id` and `updatedAt`. Money in cent
 | A13 | `GET /leads/summary` | — | per (`kind`, `status`): `count`, `oldestCreatedAt` | every lead field (data model: count and age only) |
 | A14 | `GET /audit/summary` | `date` (required) | per (`door`, `entity`, `action`): `count` | who, what, before/after |
 | A15 | `GET /settings` | — | `dayHoursFlag` ("12.00"), `weekHoursFlag` ("60.00") (Q6) | everything else |
+| A16 | `GET /deletions` *incremental on `deletedAt`* | `entity` | `entity` enum(`invoice`,`cost`,`payment`), `id` (the deleted record's id), `deletedAt` (datetime). `updatedSince` filters and orders on `deletedAt`, then id; the same resume overlap as rule 6 applies. Tombstones are kept at least 90 days; a reader that has not read A16 for longer does a full re-read of A9–A11 instead | who deleted it, why, and any field of the deleted record |
 
 Example (A8):
 
@@ -125,6 +126,7 @@ C5, plus: `400 invalid` for an unknown filter or a bad `updatedSince`; `404 notF
 | JR-09 | C1 on a build with a placeholder | `placeholdersInBuild > 0` | JARVIS raises a warning |
 | JR-10 | worked example of the data model loaded in the CRM | — | JARVIS computes, for W10+W11: revenue € 10,628.00, freelancer cost € 6,842.00, other costs € 800.00, gross margin € 2,986.00, margin 28.10 %, CPI 1.39, SPI 0.84, WALL productivity 2.46 m²/h, unbilled € 5,592.00, cash € 1,142.00 |
 | JR-11 | door down (connection refused / `503`) | — | records "door down" as a signal, retries next run, no crash |
+| JR-12 | delete an invoice draft, a cost and a payment | each appears once in A16 with `entity`, `id`, `deletedAt`; gone from A9–A11; deleting an issued invoice is impossible | drops the three ids at the next run; margin and cash signals no longer count them |
 
 ## Revisions
 
@@ -133,6 +135,7 @@ C5, plus: `400 invalid` for an unknown filter or a bad `updatedSince`; `404 notF
 | v1 | HUB-0003 | first version, signed by Geo 7 December 2026 | — |
 | v1 rev. 1 | HUB-0012 | A9 line fields `weekRegisterId`, `activityId`, `freelancerId`, `unit`, `quantity`, `rateCents`, `correctsWeekRegisterId` marked "(if set)" (purchase invoice lines, CRM milestone 12); A12 `activityId` "(if set)"; rule 6 says incremental readers resume with an overlap (register `updatedAt` monotonic per CRM-0048 but stamped before commit). Checked against CRM main (`src/api/jarvis/routes.ts`: nulls stripped with `jsonb_strip_nulls`) | yes: the CRM already omits null fields (C3); nothing removed |
 | v1 rev. 2 | HUB-0013 | C1 `showcaseFeed.lastOkSyncAt` added (optional), so a reader sees how long the feed has failed; `lastSyncAt` named as the last attempt. Website side: tokens kept as SHA-256 only (C2), `buildVersion`/`builtAt` checked at start-up (C3). Found by the JARVIS review JV-0021 | yes: a new optional field (C4) |
+| v1 rev. 3 | HUB-0014 | new A16 `GET /deletions` (tombstones for deleted invoice drafts, costs and payments, kept ≥ 90 days); rule 6 names the three deletable kinds; test JR-12. Found by the CRM build thread: the CRM hard-deletes these, so a deleted cost or payment stayed in JARVIS's copy until the nightly full read | yes: one new read endpoint; nothing removed (C4) |
 
 ## What this unblocks
 
