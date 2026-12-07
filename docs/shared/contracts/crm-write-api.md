@@ -5,7 +5,7 @@ readers: AI → AI
 shape: contract (conventions C1–C9 in README.md)
 gate: human sign-off
 status: signed (Geo, 7 December 2026)
-version: v1
+version: v1 (rev. 1, HUB-0008: staff project and freelancer lists)
 ticket: HUB-0002
 producer: 02 CRM
 consumer: 03 Smart Invoice
@@ -43,7 +43,7 @@ The CRM resolves that chat id to exactly one **actor** and applies the actor's r
 | Actor kind | Resolved from | May |
 |---|---|---|
 | `freelancer` | `contact.chatId` of a contact of an active `freelancer` relation | read their own assignments, projects, activities, own buy rates, own entries; write their **own** timesheet entries and measurements in open weeks; confirm their **own** week; propose corrections of their **own** frozen entries; report defects on projects they are assigned to; request their **own** buy-side productiebon |
-| `staff` | `user.chatId` of an active `user` with role `owner` or `manager` (see *Needs in the CRM data model*) | everything a freelancer may, for any freelancer on any project, **plus** request sell-side productiebonnen and create invoice **drafts**. Never issue an invoice, never move a week's state. |
+| `staff` | `user.chatId` of an active `user` with role `owner` or `manager` (field added by CRM-0003) | everything a freelancer may, for any freelancer on any project, **plus** request sell-side productiebonnen and create invoice **drafts**. Never issue an invoice, never move a week's state. |
 
 Roles `bookkeeper` and `freelancer` users have no staff actor in v1.
 
@@ -92,6 +92,22 @@ Errors: `400 invalid`; `409 linkCodeInvalid` (unknown or used); `409 linkCodeExp
 ```
 
 Fields: `id`, `projectId`, `freelancerId`, `fromDate`, `toDate` (if set). `role` is free text and is not sent.
+
+`GET /projects?status=<status>` — the projects the actor may work on, so a manager can pick one by name. Freelancer actor: the projects they have an assignment on today or later. Staff: every project; `status` filters (enum `order`, `active`, `completed`; default `active`). Paged per C7.
+
+```json
+{ "items": [ { "id": "0193b6a8-0003-7000-8000-000000000001", "projectNumber": "P-2027-001", "name": "Kantoorpand Utrecht", "sitePlace": "Utrecht", "status": "active", "contractor": { "id": "0193b6a8-0004-7000-8000-000000000001", "displayName": "Contractor X" } } ] }
+```
+
+Item fields are exactly those of `GET /projects/{projectId}` below; nothing more.
+
+`GET /projects/{projectId}/freelancers?onDate=<date>` — **staff only** (freelancer actor: `403 forbidden`). The freelancers with an `assignment` on the project, so a manager can log hours or ask for a productiebon for one of them by name. `onDate` optional; without it, every assignment whose `toDate` is empty or today or later. Archived freelancers are left out.
+
+```json
+{ "items": [ { "freelancerId": "0193b6a8-0001-7000-8000-00000000000a", "displayName": "Freelancer A", "assignmentId": "0193b6a8-0002-7000-8000-000000000001", "fromDate": "2027-03-08" } ] }
+```
+
+Fields: `freelancerId`, `displayName` (relation `displayName`), `assignmentId`, `fromDate`, `toDate` (if set). Nothing else about the freelancer: no rates, no contact details, no chat id, no `role`. A freelancer never sees another freelancer's name through this door.
 
 `GET /projects/{projectId}` — only for a project the freelancer actor has an assignment on (any date); staff: any project with status `active`, `completed` or `order`.
 
@@ -262,7 +278,7 @@ The bot sends **no amounts, quantities, rates or VAT rule**. The CRM builds ever
 | foundDate | date | yes | not in the future |
 | description | string ≤ 500 chars | yes | free text named by the data model |
 | activityId | id | no | |
-| photoPath | string | no | only once `defect.photoPath` exists (above); the bot uploads the photo first through `POST /uploads` (`multipart/form-data`, field `file`, JPEG or PNG ≤ 10 MB, answer `{ "photoPath": "…" }`) |
+| photoPath | string | no | the bot uploads the photo first through `POST /uploads` (`multipart/form-data`, field `file`, JPEG or PNG ≤ 10 MB, answer `{ "photoPath": "…" }`) |
 
 Answer `201` `{ "id": "…", "status": "open" }`. `causedByFreelancerId` and the status are set by a manager in the CRM, never by the bot.
 
@@ -272,14 +288,14 @@ Answer `201` `{ "id": "…", "status": "open" }`. `causedByFreelancerId` and the
 - The productiebon and invoice PDFs carry the legal details the law requires (company and recipient name, address, KvK, BTW, payee IBAN). The bot only forwards a PDF and keeps it no longer than its own draft archive allows (Smart Invoice spec SI-0001 sets the period).
 - During development every PDF and message goes to sandbox recipients only (BLUEPRINT §5); a real send needs Geo's written switch.
 
-## Needs in the CRM data model (follow-up CRM ticket)
+## Fields added to the CRM data model for this contract
 
-Two small, additive fields this contract relies on. They are not in the signed data model yet and need one CRM ticket (spec + migration) before the CRM side of this contract is built:
+Two small, additive fields this contract relies on. Both were added to the data model by CRM-0003 (merged 7 December 2026):
 
 | Field | Why |
 |---|---|
 | `user.chatId` (string, no) | so an owner or manager can use the bot as a **staff** actor; the data model gives the bot invoice drafts and sell-side vouchers, which only staff may ask for |
-| `defect.photoPath` (string, no) | the data model says a defect is reported "from chat, with photo link", but the field list has no place for it. v1 sends `photoPath` only after this field exists; until then the defect is created without it |
+| `defect.photoPath` (string, no) | the data model says a defect is reported "from chat, with photo link", but the field list has no place for it. now `defect.photoPath` |
 
 ## Worked example (synthetic, from the data model)
 
@@ -318,6 +334,16 @@ Both sides run every case (C9). CRM: real API against a synthetic database. Smar
 | WA-18 | body with an unknown field (e.g. `rateCents` on an entry) | `400 invalid` | client cannot build such a body (types generated from this file) |
 | WA-19 | any write with a token lacking the scope | `403 forbidden` | — |
 | WA-20 | 121st request in a minute | `429` with `Retry-After` | backs off per C6 |
+| WA-21 | staff lists active projects; freelancer lists projects | staff: every `active` project; freelancer: only projects with a current or future assignment; item fields exactly as `GET /projects/{projectId}` | manager picks a project by name |
+| WA-22 | staff lists a project's freelancers | assigned, non-archived freelancers with `displayName`; no rates, contact data, chat id or `role` | manager picks a freelancer by name, then writes with that `freelancerId` |
+| WA-23 | freelancer actor asks for a project's freelancers | `403 forbidden` | never offers this to a freelancer |
+
+## Revisions
+
+| Rev. | Ticket | Change | Compatible |
+|---|---|---|---|
+| v1 | HUB-0002 | first version, signed by Geo 7 December 2026 | — |
+| v1 rev. 1 | HUB-0008 | `GET /projects` (list) and `GET /projects/{projectId}/freelancers` (staff only), tests WA-21–23; data model fields from CRM-0003 marked as present | yes: two new read endpoints, nothing removed or changed (C4) |
 
 ## What this unblocks
 
