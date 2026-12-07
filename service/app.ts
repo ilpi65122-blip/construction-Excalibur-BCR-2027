@@ -1,7 +1,7 @@
 /** The site service: one small process behind nginx at https://www.excalibur-bcr.nl/api/ (WEB-0002). */
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
-import type { Config } from './config.ts';
+import { sha256Hex, type Config } from './config.ts';
 import { forwardLead, mapForm, SpamGuard } from './leads.ts';
 import { amsterdamDate, State } from './state.ts';
 
@@ -67,11 +67,16 @@ export function buildApp(cfg: Config, deps: AppDeps = {}): { app: FastifyInstanc
     reply
       .code(status)
       .send({ error: { code, message: MESSAGES[code], requestId: id, ...(fields ? { fields } : {}) } });
+  // C2: compare SHA-256 hashes (fixed length, constant time); the raw token is never kept.
   const authed = (h?: string) => {
-    if (!cfg.jarvisToken || !h?.startsWith('Bearer ')) return false;
-    const a = Buffer.from(h.slice(7));
-    const b = Buffer.from(cfg.jarvisToken);
-    return a.length === b.length && timingSafeEqual(a, b);
+    if (!h?.startsWith('Bearer ') || h.length === 7) return false;
+    const got = Buffer.from(sha256Hex(h.slice(7)), 'hex');
+    let ok = false;
+    for (const want of cfg.jarvisTokenHashes) {
+      const w = Buffer.from(want, 'hex');
+      if (w.length === got.length && timingSafeEqual(w, got)) ok = true;
+    }
+    return ok;
   };
   const window = { start: 0, count: 0 };
   const now = deps.now ?? Date.now;

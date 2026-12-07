@@ -5,6 +5,8 @@ type Counter = 'submitted' | 'forwarded' | 'rejectedAsSpam' | 'rejectedInvalid' 
 
 export interface SyncState {
   lastSyncAt?: string;
+  /** Last sync that ended ok or notModified; stays put while syncs fail (jarvis-read-doors C1, HUB-0013). */
+  lastOkSyncAt?: string;
   lastSyncStatus?: 'ok' | 'failed' | 'notModified';
   lastErrorCode?: string;
 }
@@ -24,6 +26,19 @@ export interface ShowcaseState {
 
 export class State {
   sync: SyncState = {};
+
+  /** Record one sync attempt; `lastOkSyncAt` survives failed attempts. */
+  syncOk(at: string, status: 'ok' | 'notModified') {
+    this.sync = { lastSyncAt: at, lastOkSyncAt: at, lastSyncStatus: status };
+  }
+  syncFailed(at: string, code: string) {
+    this.sync = {
+      lastSyncAt: at,
+      ...(this.sync.lastOkSyncAt ? { lastOkSyncAt: this.sync.lastOkSyncAt } : {}),
+      lastSyncStatus: 'failed',
+      lastErrorCode: code,
+    };
+  }
   relay: RelayState = { crmReachable: true, authProblem: false };
   showcases = new Map<string, ShowcaseState>();
   private stats = new Map<string, Record<Counter, number>>();
@@ -56,6 +71,9 @@ export class State {
     return 'ok';
   }
 }
+
+/** Contracts C3 datetime: UTC, whole seconds, Z. */
+export const isoNow = (d = new Date()) => `${d.toISOString().slice(0, 19)}Z`;
 
 /** Europe/Amsterdam calendar date (contracts C3). */
 export const amsterdamDate = (d = new Date()) =>

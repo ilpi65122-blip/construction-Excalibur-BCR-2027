@@ -2,12 +2,14 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { buildApp } from './app.ts';
-import { loadConfig } from './config.ts';
+import { configProblems, loadConfig } from './config.ts';
 import { syncShowcases } from './showcases.ts';
+import { isoNow } from './state.ts';
 
 const cfg = loadConfig();
-if (!cfg.crmToken || !cfg.jarvisToken) {
-  console.error('CRM_TOKEN_WEBSITE and WEB_TOKEN_JARVIS must be set.');
+const problems = configProblems(cfg);
+if (problems.length) {
+  for (const p of problems) console.error(p);
   process.exit(1);
 }
 const { app, state } = buildApp(cfg);
@@ -20,7 +22,7 @@ const rebuild = async () => {
 const etag: { value?: string } = {};
 const sync = () =>
   syncShowcases(cfg, state, etag, { rebuild }).catch((e: Error) => {
-    state.sync = { lastSyncAt: new Date().toISOString(), lastSyncStatus: 'failed', lastErrorCode: e.name };
+    state.syncFailed(isoNow(), e.name);
   });
 await app.listen({ port: cfg.port, host: cfg.host });
 console.log(`site service on ${cfg.host}:${cfg.port}`);

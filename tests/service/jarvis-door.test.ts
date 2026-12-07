@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildApp } from '../../service/app.ts';
+import { configProblems, loadConfig, sha256Hex } from '../../service/config.ts';
 import { cfgFor } from './helpers.ts';
 
 const auth = { authorization: 'Bearer jarvis-token' };
@@ -148,5 +149,61 @@ describe('jarvis-read-doors v1 §C, website door', () => {
       const body = (await app.inject({ method: 'GET', url: `/api/v1/jarvis/${path}`, headers: auth })).body;
       expect(body).not.toMatch(/Jan|example\.nl|@|\+31|NL\d{2}[A-Z]{4}|12345678/);
     }
+  });
+
+  it('C2 keeps only SHA-256 hashes; accepts current and next token during rotation', async () => {
+    const cfg = cfgFor({
+      WEB_TOKEN_JARVIS: '',
+      WEB_TOKEN_JARVIS_SHA256: `${sha256Hex('current')},${sha256Hex('next')}`,
+    });
+    expect(JSON.stringify(cfg)).not.toMatch(/"current"|"next"/);
+    const { app } = buildApp(cfg);
+    const get = (t: string) =>
+      app.inject({ method: 'GET', url: '/api/v1/jarvis/health', headers: { authorization: `Bearer ${t}` } });
+    expect((await get('current')).statusCode).toBe(200);
+    expect((await get('next')).statusCode).toBe(200);
+    expect((await get(sha256Hex('current'))).statusCode).toBe(401);
+    const plain = loadConfig({ WEB_TOKEN_JARVIS: 'jarvis-token' });
+    expect(plain.jarvisTokenHashes).toEqual([sha256Hex('jarvis-token')]);
+    expect(JSON.stringify(plain)).not.toContain('"jarvis-token"');
+  });
+
+  it('C1 buildVersion is never empty; start-up refuses bad BUILT_AT, placeholder count or token hash', () => {
+    const base = { CRM_TOKEN_WEBSITE: 'x', WEB_TOKEN_JARVIS: 'y' };
+    expect(loadConfig({ ...base, BUILD_VERSION: '' }).buildVersion).toBe('dev');
+    expect(loadConfig(base).builtAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    expect(
+      configProblems(loadConfig({ ...base, BUILT_AT: '2027-01-15T10:00:00Z', BUILD_VERSION: 'a1b2c3d' })),
+    ).toEqual([]);
+    expect(configProblems(loadConfig({ ...base, BUILT_AT: 'yesterday' })).join()).toMatch(/BUILT_AT/);
+    expect(configProblems(loadConfig({ ...base, BUILT_AT: '2027-01-15 10:00' })).join()).toMatch(/BUILT_AT/);
+    expect(configProblems(loadConfig({ ...base, PLACEHOLDERS_IN_BUILD: 'many' })).join()).toMatch(
+      /PLACEHOLDERS/,
+    );
+    expect(configProblems(loadConfig({ ...base, PLACEHOLDERS_IN_BUILD: '-1' })).join()).toMatch(
+      /PLACEHOLDERS/,
+    );
+    expect(
+      configProblems(loadConfig({ CRM_TOKEN_WEBSITE: 'x', WEB_TOKEN_JARVIS_SHA256: 'abc' })).join(),
+    ).toMatch(/64 hex/);
+    expect(configProblems(loadConfig({ CRM_TOKEN_WEBSITE: 'x' })).join()).toMatch(/WEB_TOKEN_JARVIS/);
+  });
+
+  it('C1 lastOkSyncAt stays while syncs fail; lastSyncAt is the last attempt', async () => {
+    const { app, state } = buildApp(cfgFor());
+    const feed = async () =>
+      (await app.inject({ method: 'GET', url: '/api/v1/jarvis/health', headers: auth })).json().showcaseFeed;
+    expect(await feed()).toEqual({});
+    state.syncOk('2027-03-08T10:00:00Z', 'ok');
+    state.syncFailed('2027-03-08T10:15:00Z', 'unavailable');
+    state.syncFailed('2027-03-08T10:30:00Z', 'unavailable');
+    expect(await feed()).toEqual({
+      lastSyncAt: '2027-03-08T10:30:00Z',
+      lastOkSyncAt: '2027-03-08T10:00:00Z',
+      lastSyncStatus: 'failed',
+      lastErrorCode: 'unavailable',
+    });
+    state.syncOk('2027-03-08T10:45:00Z', 'notModified');
+    expect((await feed()).lastOkSyncAt).toBe('2027-03-08T10:45:00Z');
   });
 });
