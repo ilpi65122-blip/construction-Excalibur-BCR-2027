@@ -1,6 +1,7 @@
 # Changelog — 01 Website + hub
 
 ## Unreleased
+- Full tier: 3D van driving in S2 and the door fly-through in S3, one WebGL canvas on screen at a time (WEB-0010). S4 shows one step line instead of crossfading captions (WEB-0015).
 - JARVIS website door review fixes: hashed token (C2), start-up checks of build fields, `lastOkSyncAt` in health (WEB-0014); contract jarvis-read-doors v1 rev. 2 (HUB-0013).
 - JARVIS website door brought fully to contract: C5 errors with request id, 400 on unknown filters and bad dates, 404 on other paths, 60 a minute limit (WEB-0013).
 - Showcase sync keys on the item's content, so a second CRM edit in the same second still reaches the site (WEB-0012).
