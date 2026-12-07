@@ -38,7 +38,28 @@ export interface LocalShowcase {
   imageHashes: string[];
   /** [width, height] per image, so the page reserves the space before the photo loads. */
   imageSizes: [number, number][];
+  /** sha256 of the item's content as the feed sent it (image URLs left out). */
+  sourceHash?: string;
 }
+
+/**
+ * What the copy is keyed on. `updatedAt` has whole seconds only, so two edits in the same second
+ * keep it; the feed's ETag moves, and so does this hash, so the second edit still lands.
+ */
+export const contentHash = (item: FeedItem) =>
+  createHash('sha256')
+    .update(
+      JSON.stringify([
+        item.updatedAt,
+        item.title,
+        item.summary,
+        item.place,
+        item.year,
+        item.contractorName ?? null,
+        item.images.map((i) => [i.index, i.contentType, i.width, i.height, i.sha256]),
+      ]),
+    )
+    .digest('hex');
 
 export const slugFor = (item: Pick<FeedItem, 'id' | 'title'>) =>
   `${item.title.en
@@ -137,7 +158,8 @@ export async function syncShowcases(
   for (const item of feed.items) {
     inFeed.add(item.id);
     const have = local.get(item.id);
-    if (have && have.updatedAt === item.updatedAt) {
+    const hash = contentHash(item);
+    if (have && have.updatedAt === item.updatedAt && have.sourceHash === hash) {
       state.showcases.set(item.id, {
         ...(state.showcases.get(item.id) ?? { imagesOk: true, state: 'live', showcaseId: item.id }),
         sourceUpdatedAt: item.updatedAt,
@@ -198,6 +220,7 @@ export async function syncShowcases(
       imagePaths: staged.map((s) => s.url),
       imageHashes: item.images.map((i) => i.sha256),
       imageSizes: item.images.map((i) => [i.width, i.height]),
+      sourceHash: hash,
     };
     writeFileSync(join(cfg.contentDir, `${copy.slug}.json`), JSON.stringify(copy, null, 2));
     state.showcases.set(item.id, {

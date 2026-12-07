@@ -1,6 +1,7 @@
 # Changelog — 01 Website + hub
 
 ## Unreleased
+- Showcase sync keys on the item's content, so a second CRM edit in the same second still reaches the site (WEB-0012).
 - Site service tested against the CRM's real website door: tabs and emoji in messages, replaced photos removed, sync spaced under the door limit, photo sizes and alt text (WEB-0011).
 - Website built (not live): all pages in en/nl/pl, scroll story with crane, three motion tiers, site service for forms, showcases and JARVIS (WEB-0005…0009).
 - Logo: final files of direction A, including print PDFs (WEB-0004).
