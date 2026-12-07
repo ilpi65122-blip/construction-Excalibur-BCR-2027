@@ -14,3 +14,6 @@ invoices/
 *.pdf
 .DS_Store
 Thumbs.db
+!assets/logo/pdf/*.pdf
+.astro/
+visual-check/
