@@ -9,4 +9,4 @@ Steps once those are in place:
 3. Secrets: `/etc/excalibur/site-service.env` from `site-service.env.example` (tokens from the CRM and JARVIS, chmod 600).
 4. `deploy/excalibur-site-service.service` → `/etc/systemd/system/`, `systemctl enable --now excalibur-site-service`.
 5. `deploy/nginx-www.conf` → `/etc/nginx/sites-enabled/`, `nginx -t && systemctl reload nginx`.
-6. Check: `curl -H "Authorization: Bearer $WEB_TOKEN_JARVIS" https://www.excalibur-bcr.nl/api/v1/jarvis/health` shows `placeholdersInBuild: 0`.
+6. Check with the JARVIS token `$T` (only its hash is in the site env): `curl -H "Authorization: Bearer $T" https://www.excalibur-bcr.nl/api/v1/jarvis/health` shows `placeholdersInBuild: 0`.

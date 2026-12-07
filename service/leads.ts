@@ -1,7 +1,7 @@
 /** crm-lead-intake v1, website side: map, check, filter spam, forward. Form contents are never stored or logged. */
 import { randomUUID } from 'node:crypto';
 import type { Config } from './config.ts';
-import { amsterdamDate, type FormKind, type Lang, type State } from './state.ts';
+import { amsterdamDate, isoNow, type FormKind, type Lang, type State } from './state.ts';
 
 export interface LeadBody {
   kind: FormKind;
@@ -111,7 +111,7 @@ export async function forwardLead(
     } catch {
       res = undefined;
     }
-    const now = new Date().toISOString();
+    const now = isoNow();
     if (res && res.status === 201) {
       Object.assign(state.relay, { crmReachable: true, authProblem: false, lastForwardOkAt: now });
       return { ok: true };

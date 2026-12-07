@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Config } from './config.ts';
-import type { State } from './state.ts';
+import { isoNow, type State } from './state.ts';
 
 type Tr = { en: string; nl: string; pl: string };
 export interface FeedImage {
@@ -126,7 +126,7 @@ export async function syncShowcases(
   const sleep = deps.sleep ?? pause;
   let downloads = 0;
   const auth = { Authorization: `Bearer ${cfg.crmToken}` };
-  const now = new Date().toISOString();
+  const now = isoNow();
   let res: Response;
   try {
     res = await f(`${cfg.crmBase}/showcases`, {
@@ -134,18 +134,18 @@ export async function syncShowcases(
       signal: AbortSignal.timeout(20_000),
     });
   } catch {
-    state.sync = { lastSyncAt: now, lastSyncStatus: 'failed', lastErrorCode: 'unavailable' };
+    state.syncFailed(now, 'unavailable');
     return false;
   }
   if (res.status === 304) {
-    state.sync = { lastSyncAt: now, lastSyncStatus: 'notModified' };
+    state.syncOk(now, 'notModified');
     return false;
   }
   if (!res.ok) {
     const code =
       ((await res.json().catch(() => ({}))) as { error?: { code?: string } }).error?.code ??
       String(res.status);
-    state.sync = { lastSyncAt: now, lastSyncStatus: 'failed', lastErrorCode: code };
+    state.syncFailed(now, code);
     return false; // SF-07: last good copy stays
   }
   const feed = (await res.json()) as { items: FeedItem[] };
@@ -245,7 +245,7 @@ export async function syncShowcases(
     });
     changed = true;
   }
-  state.sync = { lastSyncAt: now, lastSyncStatus: 'ok' };
+  state.syncOk(now, 'ok');
   if (changed && deps.rebuild) await deps.rebuild();
   return changed;
 }

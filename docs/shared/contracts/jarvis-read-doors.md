@@ -5,7 +5,7 @@ readers: AI → AI
 shape: contract (conventions C1–C9 in README.md)
 gate: human sign-off
 status: signed (Geo, 7 December 2026)
-version: v1 (rev. 1, HUB-0012: optional fields on A9 lines and A12, resume overlap)
+version: v1 (rev. 2, HUB-0013: optional C1 lastOkSyncAt; rev. 1 HUB-0012: optional fields on A9 lines and A12, resume overlap)
 ticket: HUB-0003
 producers: 02 CRM, 03 Smart Invoice, 01 Website (site service)
 consumer: 04 JARVIS
@@ -100,7 +100,7 @@ Served by the website's **site service** (the small server process defined in `c
 
 | # | Path | Answer fields |
 |---|---|---|
-| C1 | `GET /health` | `status` enum(`ok`,`degraded`,`down`), `buildVersion`, `builtAt`, `placeholdersInBuild` (count of `PLACEHOLDER` assets referenced; must be 0 in production), `showcaseFeed`: { `lastSyncAt`, `lastSyncStatus` enum(`ok`,`failed`,`notModified`), `lastErrorCode` }, `leadRelay`: { `crmReachable` bool, `lastForwardOkAt`, `lastForwardFailedAt` } |
+| C1 | `GET /health` | `status` enum(`ok`,`degraded`,`down`), `buildVersion`, `builtAt`, `placeholdersInBuild` (count of `PLACEHOLDER` assets referenced; must be 0 in production), `showcaseFeed`: { `lastSyncAt` (last attempt), `lastOkSyncAt` (last attempt that ended `ok` or `notModified`; optional, absent until the first one), `lastSyncStatus` enum(`ok`,`failed`,`notModified`), `lastErrorCode` }, `leadRelay`: { `crmReachable` bool, `lastForwardOkAt`, `lastForwardFailedAt` } |
 | C2 | `GET /showcases` | publish queue: per showcase `showcaseId`, `state` enum(`live`,`pendingSync`,`removed`), `liveSince`, `sourceUpdatedAt` (the feed's `updatedAt`), `imagesOk` bool |
 | C3 | `GET /forms/stats?date=<date>` | per (`kind` enum(`quote`,`freelancerApplication`), `lang`): `submitted`, `forwarded`, `rejectedAsSpam`, `rejectedInvalid`, `failedCrmDown` |
 
@@ -132,6 +132,7 @@ C5, plus: `400 invalid` for an unknown filter or a bad `updatedSince`; `404 notF
 |---|---|---|---|
 | v1 | HUB-0003 | first version, signed by Geo 7 December 2026 | — |
 | v1 rev. 1 | HUB-0012 | A9 line fields `weekRegisterId`, `activityId`, `freelancerId`, `unit`, `quantity`, `rateCents`, `correctsWeekRegisterId` marked "(if set)" (purchase invoice lines, CRM milestone 12); A12 `activityId` "(if set)"; rule 6 says incremental readers resume with an overlap (register `updatedAt` monotonic per CRM-0048 but stamped before commit). Checked against CRM main (`src/api/jarvis/routes.ts`: nulls stripped with `jsonb_strip_nulls`) | yes: the CRM already omits null fields (C3); nothing removed |
+| v1 rev. 2 | HUB-0013 | C1 `showcaseFeed.lastOkSyncAt` added (optional), so a reader sees how long the feed has failed; `lastSyncAt` named as the last attempt. Website side: tokens kept as SHA-256 only (C2), `buildVersion`/`builtAt` checked at start-up (C3). Found by the JARVIS review JV-0021 | yes: a new optional field (C4) |
 
 ## What this unblocks
 

@@ -1,6 +1,7 @@
 # Changelog — 01 Website + hub
 
 ## Unreleased
+- JARVIS website door review fixes: hashed token (C2), start-up checks of build fields, `lastOkSyncAt` in health (WEB-0014); contract jarvis-read-doors v1 rev. 2 (HUB-0013).
 - JARVIS website door brought fully to contract: C5 errors with request id, 400 on unknown filters and bad dates, 404 on other paths, 60 a minute limit (WEB-0013).
 - Showcase sync keys on the item's content, so a second CRM edit in the same second still reaches the site (WEB-0012).
 - Site service tested against the CRM's real website door: tabs and emoji in messages, replaced photos removed, sync spaced under the door limit, photo sizes and alt text (WEB-0011).
