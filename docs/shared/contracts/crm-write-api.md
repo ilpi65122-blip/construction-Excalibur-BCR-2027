@@ -5,7 +5,7 @@ readers: AI → AI
 shape: contract (conventions C1–C9 in README.md)
 gate: human sign-off
 status: signed (Geo, 7 December 2026)
-version: v1 (rev. 3, HUB-0010: corrections marked and readable, voucher order, vatRule, meaning of sent)
+version: v1 (rev. 4, HUB-0015: invoice webUrl; rev. 3, HUB-0010: corrections marked and readable, voucher order, vatRule, meaning of sent)
 ticket: HUB-0002
 producer: 02 CRM
 consumer: 03 Smart Invoice
@@ -275,8 +275,10 @@ Staff actor only (freelancer: `403 forbidden`). Scope `bot:documents`. The bot c
 The bot sends **no amounts, quantities, rates or VAT rule**. The CRM builds every line from the approved week (R21), prices it by R9, applies the default `vatRule` (`reverseCharge`, R5) and adds any open correction lines for this project (R19). Answer `201`:
 
 ```json
-{ "id": "0193b6a8-000a-7000-8000-000000000001", "kind": "sales", "status": "draft", "relationId": "0193b6a8-0004-7000-8000-000000000001", "projectId": "0193b6a8-0003-7000-8000-000000000001", "vatRule": "reverseCharge", "netCents": 503600, "vatCents": 0, "grossCents": 503600, "lineCount": 2 }
+{ "id": "0193b6a8-000a-7000-8000-000000000001", "kind": "sales", "status": "draft", "relationId": "0193b6a8-0004-7000-8000-000000000001", "projectId": "0193b6a8-0003-7000-8000-000000000001", "vatRule": "reverseCharge", "netCents": 503600, "vatCents": 0, "grossCents": 503600, "lineCount": 2, "webUrl": "https://crm.excalibur-bcr.online/#/invoices/0193b6a8-000a-7000-8000-000000000001" }
 ```
+
+`webUrl` (string, absolute `https` URL, rev. 4): the page of this invoice in the CRM web app, built by the CRM from its own public origin (`CRM_PUBLIC_ORIGIN`) and its own route. It opens only after a CRM login and gives no access by itself. The bot shows it **as received** and never builds a CRM web address itself; the path is the CRM's to change. If an answer has no `webUrl` (a CRM older than rev. 4), the bot shows no link.
 
 | Code | When |
 |---|---|
@@ -286,7 +288,7 @@ The bot sends **no amounts, quantities, rates or VAT rule**. The CRM builds ever
 | `409 noSelfBillingAgreement` | `selfBilling` for a freelancer without `selfBillingAgreementDate` (data model Q3); refused at draft time because such a draft could never be issued |
 | `409 rateNotFound` | R9 |
 
-`GET /invoices/{invoiceId}` — only invoices this token created. Fields as the draft answer plus `number`, `issueDate`, `dueDate` once issued; `status` per the data model (`draft`, `issued`, `paid`, `overdue`, `credited`). Poll at most every 10 minutes.
+`GET /invoices/{invoiceId}` — only invoices this token created. Fields as the draft answer (including `webUrl`) plus `number`, `issueDate`, `dueDate` once issued; `status` per the data model (`draft`, `issued`, `paid`, `overdue`, `credited`). Poll at most every 10 minutes.
 
 `GET /invoices/{invoiceId}/pdf` — `200 application/pdf` once issued; `409 notIssued` before.
 
@@ -351,6 +353,7 @@ Both sides run every case (C9). CRM: real API against a synthetic database. Smar
 | WA-25 | second correction of the W10 measurement after a first of −2.00 | `GET /corrections` answers `original` `"95.00"`, `total` `"93.00"`, one item | sends the difference against `total`, not against `original` |
 | WA-26 | voucher sent, then confirmed; voucher confirmed, then sent | both end `confirmed`; the second `/sent` only records `channel` and `sentAt` | calls `/sent` only after delivering to the freelancer, never for a staff preview |
 | WA-27 | invoice-draft answer | `vatRule` is one of `standard21`, `reverseCharge`, `zero` | maps all three |
+| WA-28 | invoice-draft answer and `GET /invoices/{invoiceId}` | both carry the same `webUrl`, `https`, starting with the CRM's public origin and ending with the invoice id; opening it logged out shows the CRM login | shows `webUrl` as received; with no `webUrl`, shows no link; has no setting for a CRM web address |
 | WA-13 | sell voucher by a freelancer; sell voucher on an open week | `403 forbidden`; `409 weekNotApproved` | — |
 | WA-14 | voucher PDF polling | `pdfReady` false → true; `409 pdfNotReady` before | stops after 2 minutes with a message |
 | WA-15 | invoice draft by staff on approved W10 | lines and totals equal the worked example, `vatRule = reverseCharge`, `status = draft`, no number | never sends an amount field |
@@ -371,6 +374,7 @@ Both sides run every case (C9). CRM: real API against a synthetic database. Smar
 | v1 rev. 1 | HUB-0008 | `GET /projects` (list) and `GET /projects/{projectId}/freelancers` (staff only), tests WA-21–23; data model fields from CRM-0003 marked as present | yes: two new read endpoints, nothing removed or changed (C4) |
 | v1 rev. 2 | HUB-0009 | value lists (`unit`, field error codes, `flags`), `400 invalid` reporting rules, WA-09 corrected to match §3 (the write answer is the entry; flags come from the timesheet read). All checked against the CRM code on main (`src/api/bot/door.ts`, `src/api/bot/reads.ts`) | yes: writes down what both sides already do; no field, endpoint or rule changed |
 | v1 rev. 3 | HUB-0010 | correction records marked with `correctsId` in the timesheet read and protected by `409 isCorrection`; new read `GET /corrections?correctsId=`; voucher confirm allowed from `sent`, `/sent` after confirm keeps `confirmed`; meaning of `sent`; `vatRule` and voucher `status` values; tests WA-24–27. Built in the CRM as CRM-0036; checked against CRM main 23122c5 (`src/api/bot/corrections.ts`, `reads.ts`, `writes.ts`, `vouchers.ts`) | yes: one new read, one optional answer field, one new `409` code (C4); nothing removed |
+| v1 rev. 4 | HUB-0015 | `webUrl` on the invoice-draft answer and `GET /invoices/{invoiceId}`: the CRM builds the link to its own invoice page; the bot shows it as received and no longer builds one from `CRM_WEB_URL`. Test WA-28. Checked against CRM main 86a3c49 (web app uses hash routes, invoice page `#/invoices/{id}`; `src/api/bot/invoices.ts`) | yes: one optional answer field (C4); nothing removed |
 
 ## What this unblocks
 
