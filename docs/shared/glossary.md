@@ -4,7 +4,7 @@ home: hub repo · docs/shared (synced to every repo)
 readers: AI → AI
 shape: glossary (term · meaning · code name)
 gate: human sign-off
-status: draft
+status: signed (Geo, 7 December 2026, with CRM-0001)
 ---
 
 # Glossary — the correctness contract
@@ -42,3 +42,23 @@ Two agents that never meet can only share what is written here. Use these names 
 | Proposal | An action JARVIS suggests; needs a human GO | `proposal` |
 | Showcase | A finished project published on the website | `showcase` |
 | ISO week | Week numbering used on every timesheet and productiebon (`2026-W23`) | `isoWeek` |
+| Relation | Any outside party: contractor, freelancer, supplier or affiliate | `relation` |
+| Contact | A person at a relation | `contact` |
+| Lead | A quote request or freelancer application from the website, before it becomes a project or freelancer | `lead` |
+| Rate line | One activity's price inside a rate agreement | `rateLine` |
+| Assignment | A freelancer placed on a project for a period (the team) | `assignment` |
+| Week register | Everything for one project in one ISO week, with its state | `weekRegister` |
+| Timesheet entry | Hours of one freelancer on one day on one activity | `timesheetEntry` |
+| Invoice line | One billed quantity × rate on an invoice | `invoiceLine` |
+| User | A person who logs in to the CRM, with a role | `user` |
+| Audit entry | Append-only record of who changed what, when and through which door | `auditEntry` |
+| Correction | A signed entry that fixes a frozen week, booked in a later week at the old week's rates | `correctsId` / `isCorrection` |
+| Activity catalogue item | One entry in the company-wide list of activities, named in en/nl/pl | `activityCatalogItem` |
+| Self-billing agreement | The signed agreement that lets Excalibur issue invoices on a freelancer's behalf | `selfBillingAgreementDate` |
+| Door | The way a write arrived: web, bot, website, JARVIS after GO, import | `door` |
+| Invoice | The common shape of sales, self-billing and purchase invoices | `invoice` |
+| Credit invoice | An issued invoice with negative lines that cancels (part of) an earlier one | `creditsId` |
+| VAT rule | How VAT is applied on an invoice: 21 %, reverse-charged (btw verlegd), or zero | `vatRule` |
+| Tenant | The company whose data a row belongs to (today only Excalibur BCR) | `tenantId` |
+| Correction register | A week register that holds only correcting entries | `weekRegister.kind = correction` |
+| Confirmation | A freelancer's "yes" on their own week's timesheet | `confirmedAt` |
