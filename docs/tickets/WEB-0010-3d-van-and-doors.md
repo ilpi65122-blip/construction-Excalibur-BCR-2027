@@ -21,4 +21,4 @@ Spec S2 "a 3D work van driving" and S3 "camera moves behind the van, rear doors 
 - [x] maths unit-tested (`portalCamera`, `vanDrive`)
 
 ## Open
-- The S2 placeholder tag `PH-VAN-3D` stays: the spec asked for a van model placeholder. If Geo accepts this code-built van as final, the tag can go; that is his design call.
+- ~~The S2 placeholder tag `PH-VAN-3D` stays until Geo accepts the code-built van.~~ Closed by WEB-0016: the code-built van is final, tag removed.
