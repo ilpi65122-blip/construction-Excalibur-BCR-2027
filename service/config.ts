@@ -15,6 +15,8 @@ export interface Config {
   placeholdersInBuild: number;
   /** Total time the visitor waits while the service retries the CRM (crm-lead-intake: 10 s). */
   retryBudgetMs: number;
+  /** Pause between image downloads in a sync, so the sync stays under the CRM's 30 requests a minute and leaves room for leads. */
+  syncGapMs: number;
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
@@ -33,5 +35,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     builtAt: env.BUILT_AT ?? new Date().toISOString(),
     placeholdersInBuild: Number(env.PLACEHOLDERS_IN_BUILD ?? 0),
     retryBudgetMs: Number(env.RETRY_BUDGET_MS ?? 10_000),
+    syncGapMs: Number(env.SYNC_GAP_MS ?? 3_000),
   };
 }

@@ -8,6 +8,8 @@ export interface Showcase {
   place: string;
   year: number;
   imagePaths: string[];
+  /** [width, height] per image (copies made before WEB-0011 may lack it). */
+  imageSizes?: [number, number][];
   contractorName?: string | null;
 }
 

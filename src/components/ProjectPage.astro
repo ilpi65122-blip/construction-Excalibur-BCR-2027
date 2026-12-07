@@ -24,7 +24,21 @@ const s = SHOWCASES.find((x) => x.slug === slug)!;
       </>
     )}
   </p>
-  {s.imagePaths.map((src) => (
-    <img src={src} alt="" loading="lazy" />
+  {s.imagePaths.map((src, i) => (
+    <img
+      src={src}
+      alt={`${s.title[lang]} (${i + 1}/${s.imagePaths.length})`}
+      width={s.imageSizes?.[i]?.[0]}
+      height={s.imageSizes?.[i]?.[1]}
+      loading={i === 0 ? 'eager' : 'lazy'}
+      decoding="async"
+    />
   ))}
 </article>
+
+<style>
+  img {
+    height: auto;
+    margin-block: 1rem;
+  }
+</style>

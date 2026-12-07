@@ -52,6 +52,30 @@ describe('crm-lead-intake v1, website side', () => {
     expect(errors.map((e) => e.field).sort()).toEqual(['companyName', 'email', 'message', 'name', 'phone']);
   });
 
+  it('LI-02 counts characters like the CRM: 2,000 emoji or Polish letters fit', () => {
+    const { body, errors } = mapForm('quote', {
+      name: 'Łukasz Żółć',
+      email: 'l@example.pl',
+      message: '👷'.repeat(2000),
+      lang: 'pl',
+    });
+    expect(errors).toEqual([]);
+    expect([...body.message!].length).toBe(2000);
+    expect(mapForm('quote', { name: 'A', email: 'a@b.co', message: '👷'.repeat(2001) }).errors).toEqual([
+      { field: 'message', code: 'tooLong' },
+    ]);
+  });
+
+  it('turns a pasted tab into a space instead of refusing the message (contract: no control characters)', () => {
+    const { body, errors } = mapForm('quote', {
+      name: 'Jan',
+      email: 'jan@example.nl',
+      message: 'Floor 1\t300 m2\nFloor 2\t250 m2',
+    });
+    expect(errors).toEqual([]);
+    expect(body.message).toBe('Floor 1 300 m2\nFloor 2 250 m2');
+  });
+
   it('LI-02 an invalid form is answered 400 with field codes and not forwarded', async () => {
     const f = fakeFetch([ok()]);
     const { app } = buildApp(cfgFor(), { fetchImpl: f.impl });
