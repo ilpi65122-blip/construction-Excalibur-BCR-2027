@@ -35,3 +35,19 @@ export function frameOpacity(p: number, i: number, n: number): number {
 
 /** S5: day = round(1 + p·(days − 1)). */
 export const dayAt = (p: number, days: number) => Math.round(1 + clamp01(p) * (days - 1));
+
+/**
+ * S3 full tier (WEB-0010): the camera swings from the van's side to behind it while the doors open,
+ * then flies in through the open doors until the screen is dark.
+ * angleDeg: 20 = side view (as S2 ends), 90 = straight behind. dist: camera distance from the rear doors.
+ * dark: 0..1, how far the screen has gone dark; the S3 text fades in as it does and stays to the end.
+ */
+export function portalCamera(p: number) {
+  const angleDeg = lerp(20, 90, span(p, 0, 0.3));
+  const dist = lerp(1500, 40, span(p, 0.35, 0.7));
+  const dark = span(p, 0.6, 0.75);
+  return { angleDeg, dist, dark };
+}
+
+/** S2 full tier: how far the 3D van has driven (world units), the same share of the way as the 2D van. */
+export const vanDrive = (p: number, travel: number) => lerp(-travel / 2, travel / 2, clamp01(p));

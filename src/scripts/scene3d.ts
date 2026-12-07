@@ -7,6 +7,7 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import wordmark from '../assets/brand/excalibur-bcr-wordmark-colour.svg?raw';
 import { liftState, swing } from '../lib/story';
 import { shouldDropToLite } from '../lib/tier';
+import { claimSlot } from './gl-slot';
 
 const INK = 0x15171b;
 const GOLD = 0xa87b1e;
@@ -148,8 +149,13 @@ export function mount3d(section: HTMLElement): void {
   const target = new THREE.Vector3(650, 180, 0);
   const dist = 380 / Math.tan(THREE.MathUtils.degToRad(14));
 
-  let visible = true;
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(section);
+  // R-M1: draw only while this section holds the one WebGL slot; otherwise show the SVG crane.
+  let visible = false;
+  const release = claimSlot(section, (on) => {
+    visible = on;
+    canvas.style.visibility = on ? 'visible' : 'hidden';
+    if (!on) svg.style.opacity = '1';
+  });
   const slow: number[] = [];
   let last = performance.now();
   let started = false;
@@ -157,6 +163,7 @@ export function mount3d(section: HTMLElement): void {
   const frame = (now: number) => {
     const dt = now - last;
     last = now;
+    if (!visible) started = false; // the first frame after a pause is not a slow frame
     if (visible && !document.hidden) {
       if (started) {
         slow.push(dt);
@@ -187,6 +194,7 @@ export function mount3d(section: HTMLElement): void {
 
   function teardown() {
     cancelAnimationFrame(raf);
+    release();
     window.removeEventListener('resize', resize);
     renderer.dispose();
     canvas.remove();

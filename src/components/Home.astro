@@ -76,6 +76,14 @@ const FLOORS = 12;
       </figure>
     ))}
   </div>
+  <!-- Moving tiers: one caption line, the current step lit (the per-frame captions would crossfade over each other). -->
+  <ol class="steps">
+    {steps.map((n) => (
+      <li data-step={n} class={n === 1 ? 'on' : undefined}>
+        <b>{n}</b> {_(`home.build.step${n}`)}
+      </li>
+    ))}
+  </ol>
 </section>
 
 <!-- S5 one project in numbers -->
@@ -309,8 +317,15 @@ const FLOORS = 12;
     gap: 6px;
     pointer-events: none;
   }
-  :global([data-tier='static']) .doors {
+  :global([data-tier='static']) .doors,
+  .s3[data-webgl='on'] .doors {
     display: none;
+  }
+  .s2[data-webgl='on'] :global(.van) {
+    visibility: hidden;
+  }
+  .s3 :global(canvas.van3d) {
+    z-index: 0;
   }
   .door {
     flex: 1;
@@ -323,6 +338,7 @@ const FLOORS = 12;
   }
   .s3-text {
     position: relative;
+    z-index: 1;
     text-align: center;
     padding: 0 var(--pad);
     max-width: 820px;
@@ -377,6 +393,34 @@ const FLOORS = 12;
   :global(html:not([data-tier='static'])) .frame img {
     height: 100%;
     object-fit: contain;
+  }
+  :global(html:not([data-tier='static'])) .frame figcaption {
+    display: none;
+  }
+  .steps {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 22px;
+    margin: 18px auto 0;
+    padding: 0 var(--pad);
+    max-width: var(--max);
+    font-weight: 700;
+  }
+  .steps li {
+    color: #8a8f98;
+    transition: color 0.2s;
+  }
+  .steps li.on {
+    color: var(--ink);
+  }
+  .steps li.on b,
+  .steps b {
+    color: var(--accent-text);
+  }
+  :global([data-tier='static']) .steps {
+    display: none;
   }
   :global(html:not([data-tier='static'])) .frame figcaption {
     position: absolute;

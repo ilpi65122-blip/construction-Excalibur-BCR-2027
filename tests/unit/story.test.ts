@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { bandX, dayAt, doorDeg, frameOpacity, liftState, swing, wheelDeg } from '../../src/lib/story';
+import {
+  bandX,
+  dayAt,
+  doorDeg,
+  frameOpacity,
+  liftState,
+  portalCamera,
+  swing,
+  vanDrive,
+  wheelDeg,
+} from '../../src/lib/story';
 
 describe('scroll story maths (brief and spec S1–S5)', () => {
   it('S1 hook lowers, then lifts the I', () => {
@@ -32,5 +42,20 @@ describe('scroll story maths (brief and spec S1–S5)', () => {
     expect(dayAt(0, 214)).toBe(1);
     expect(dayAt(1, 214)).toBe(214);
     expect(dayAt(0.5, 640)).toBe(321);
+  });
+  it('S3 (3D) camera goes behind the van, flies in, then the screen goes dark', () => {
+    expect(portalCamera(0)).toEqual({ angleDeg: 20, dist: 1500, dark: 0 });
+    expect(portalCamera(0.3).angleDeg).toBe(90);
+    expect(portalCamera(0.5).dist).toBeLessThan(1500);
+    expect(portalCamera(0.6).dark).toBe(0);
+    expect(portalCamera(0.7).dist).toBe(40);
+    expect(portalCamera(0.75).dark).toBe(1);
+    // doors are fully open (doorDeg 110 at p 0.6) before the camera reaches them
+    expect(doorDeg(0.6)).toBe(110);
+  });
+  it('S2 (3D) van drives the whole way across, centred', () => {
+    expect(vanDrive(0, 700)).toBe(-350);
+    expect(vanDrive(0.5, 700)).toBe(0);
+    expect(vanDrive(2, 700)).toBe(350);
   });
 });

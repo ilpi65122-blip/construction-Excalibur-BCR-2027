@@ -1,4 +1,4 @@
-import { bandX, dayAt, doorDeg, frameOpacity, liftState, swing, wheelDeg } from '../lib/story';
+import { bandX, dayAt, doorDeg, frameOpacity, liftState, portalCamera, swing, wheelDeg } from '../lib/story';
 
 type Tier = 'full' | 'lite' | 'static';
 
@@ -24,9 +24,13 @@ export async function initHome(): Promise<void> {
   if (tier === 'full') {
     // WEB-0008: the 3D crane and van load after first paint, only in the full tier (R-P1).
     const el = document.querySelector<HTMLElement>('[data-story="lift"]');
-    if (el && 'requestIdleCallback' in window) {
-      window.requestIdleCallback(() => void import('./scene3d').then((m) => m.mount3d(el)).catch(() => {}));
-    }
+    const s2 = document.querySelector<HTMLElement>('[data-story="services"]');
+    const s3 = document.querySelector<HTMLElement>('[data-story="portal"]');
+    const idle = (fn: () => void) =>
+      'requestIdleCallback' in window ? window.requestIdleCallback(fn) : setTimeout(fn, 200);
+    if (el) idle(() => void import('./scene3d').then((m) => m.mount3d(el)).catch(() => {}));
+    // WEB-0010: the 3D van (S2) and the door fly-through (S3), one canvas between them.
+    if (s2 && s3) idle(() => void import('./van3d').then((m) => m.mountVan(s2, s3)).catch(() => {}));
   }
 }
 
@@ -86,6 +90,8 @@ function services(ScrollTrigger: ST, pin: boolean) {
     pin,
     scrub: true,
     onUpdate: (st) => {
+      sec.dataset.progress = String(st.progress);
+      sec.dispatchEvent(new CustomEvent('story:progress', { detail: st.progress }));
       const x = bandX(st.progress, band.scrollWidth, window.innerWidth);
       band.style.transform = `translateX(${x}px)`;
       const drive = st.progress * window.innerWidth * 0.5;
@@ -108,10 +114,14 @@ function portal(ScrollTrigger: ST, pin: boolean) {
     pin,
     scrub: true,
     onUpdate: (st) => {
+      sec.dataset.progress = String(st.progress);
+      sec.dispatchEvent(new CustomEvent('story:progress', { detail: st.progress }));
       const d = doorDeg(st.progress);
       l.style.transform = `perspective(900px) rotateY(${-d}deg)`;
       r.style.transform = `perspective(900px) rotateY(${d}deg)`;
-      const fade = Math.max(0, (st.progress - 0.5) / 0.3);
+      // With the 3D van (WEB-0010) the text comes up as the screen goes dark; 2D: after the doors open.
+      const fade =
+        sec.dataset.webgl === 'on' ? portalCamera(st.progress).dark : Math.max(0, (st.progress - 0.5) / 0.3);
       l.style.opacity = r.style.opacity = String(1 - Math.min(1, fade));
       text.style.opacity = String(Math.min(1, fade));
     },
@@ -123,14 +133,18 @@ function build(ScrollTrigger: ST, pin: boolean) {
   const sec = document.querySelector<HTMLElement>('[data-story="build"]');
   if (!sec) return;
   const frames = [...sec.querySelectorAll<HTMLElement>('.frame')];
+  const steps = [...sec.querySelectorAll<HTMLElement>('.steps li')];
   ScrollTrigger.create({
     trigger: sec,
     start: 'top top+=68',
     end: pin ? '+=200%' : 'bottom top',
     pin,
     scrub: true,
-    onUpdate: (st) =>
-      frames.forEach((f, i) => (f.style.opacity = String(frameOpacity(st.progress, i, frames.length)))),
+    onUpdate: (st) => {
+      frames.forEach((f, i) => (f.style.opacity = String(frameOpacity(st.progress, i, frames.length))));
+      const now = Math.round(st.progress * (frames.length - 1));
+      steps.forEach((li, i) => li.classList.toggle('on', i === now));
+    },
   });
 }
 

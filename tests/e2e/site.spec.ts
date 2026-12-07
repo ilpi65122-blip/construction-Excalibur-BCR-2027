@@ -84,3 +84,23 @@ test('R-PH1 placeholders are marked on screen', async ({ page }) => {
   await page.goto('/en/');
   expect(await page.locator('[data-placeholder]').count()).toBeGreaterThan(5);
 });
+
+test('S4 moving tiers show one step line with one step lit; static shows a caption per image', async ({
+  browser,
+}) => {
+  const look = async (reducedMotion: 'reduce' | 'no-preference') => {
+    const ctx = await browser.newContext({ reducedMotion, viewport: { width: 1440, height: 900 } });
+    const p = await ctx.newPage();
+    await p.goto('/en/');
+    await p.locator('#build').scrollIntoViewIfNeeded();
+    const r = {
+      stepsVisible: await p.locator('#build .steps').isVisible(),
+      lit: await p.locator('#build .steps li.on').count(),
+      captions: await p.locator('#build figcaption:visible').count(),
+    };
+    await ctx.close();
+    return r;
+  };
+  expect(await look('no-preference')).toEqual({ stepsVisible: true, lit: 1, captions: 0 });
+  expect(await look('reduce')).toEqual({ stepsVisible: false, lit: 1, captions: 5 });
+});
