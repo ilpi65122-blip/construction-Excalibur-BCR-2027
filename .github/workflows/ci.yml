@@ -1,0 +1,55 @@
+# Shared CI for all four Excalibur BCR repos (HUB-0007). Edit only in the hub;
+# scripts/sync-shared.ps1 copies .github/ to the sibling repos.
+# Runs the checks the STANDARD requires before a PR leaves draft:
+# typecheck, lint, test. Skips cleanly while a repo has no package.json yet.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Throw-away database for integration tests; never a real one.
+      DATABASE_URL_TEST: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: Detect a Node project
+        id: detect
+        run: |
+          if [ -f package.json ]; then echo "node=true" >> "$GITHUB_OUTPUT"; else echo "No package.json yet: nothing to check."; fi
+      - uses: actions/setup-node@v5
+        if: steps.detect.outputs.node == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.detect.outputs.node == 'true'
+        run: npm ci
+      - if: steps.detect.outputs.node == 'true'
+        run: npm run typecheck --if-present
+      - if: steps.detect.outputs.node == 'true'
+        run: npm run lint --if-present
+      - if: steps.detect.outputs.node == 'true'
+        run: npm test
