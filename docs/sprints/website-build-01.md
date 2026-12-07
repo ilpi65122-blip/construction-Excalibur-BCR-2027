@@ -23,5 +23,5 @@ Source: `specs/website-design.md` (signed 7 Dec 2026), `docs/adr/WEB-0002-tech-s
 
 - Going live (Geo): VPS, company details, real photos, native nl/pl check, trademark check — see `deploy/README.md`.
 - ~~WEB-0010: S2 van and S3 doors in 3D (full tier)~~ done 7 Dec 2026, with WEB-0015 (S4 step line).
-- Cookie-free visitor counter (decision P4): pick and install on the VPS with the go-live.
+- Cookie-free visitor counter (decision P4): GoatCounter, self-hosted (picked in WEB-0016); install on the VPS with the go-live.
 - Lighthouse budget run (R-P1) on a real phone profile once the site is on the VPS.
