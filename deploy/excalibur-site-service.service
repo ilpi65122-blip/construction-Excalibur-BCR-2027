@@ -1,0 +1,18 @@
+# systemd unit for the site service (WEB-0009). Secrets live in /etc/excalibur/site-service.env (never in git).
+[Unit]
+Description=Excalibur BCR site service (forms relay, showcase sync, JARVIS door)
+After=network-online.target
+
+[Service]
+User=excalibur-www
+WorkingDirectory=/srv/excalibur-www/current
+EnvironmentFile=/etc/excalibur/site-service.env
+Environment=NODE_ENV=production PORT=8787 HOST=127.0.0.1
+ExecStart=/usr/bin/node service/main.ts
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/excalibur-www/current/content/showcases /srv/excalibur-www/current/public/showcases /srv/excalibur-www/current/dist
+
+[Install]
+WantedBy=multi-user.target
