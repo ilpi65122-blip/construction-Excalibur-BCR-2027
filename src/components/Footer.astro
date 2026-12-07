@@ -1,0 +1,107 @@
+---
+import { pathFor, t, type Lang } from '../lib/i18n';
+import { COMPANY } from '../lib/company';
+import Wordmark from './Wordmark.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div>
+      <div class="fw">
+        <Wordmark onDark />
+      </div>
+      <p>{t(lang, 'footer.line')}</p>
+    </div>
+    <div>
+      <p>
+        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        <br />
+        {COMPANY.phone}
+      </p>
+      <p class="small">
+        {t(lang, 'footer.kvk')}: {COMPANY.kvk} · {t(lang, 'footer.btw')}: {COMPANY.btw}
+      </p>
+    </div>
+    <div>
+      <p>
+        <a href={pathFor(lang, 'privacy')}>{t(lang, 'footer.privacy')}</a> ·
+        <a href={pathFor(lang, 'imprint')}>{t(lang, 'footer.imprint')}</a>
+      </p>
+      <p>
+        <button
+          class="motion"
+          type="button"
+          data-motion-toggle
+          data-off={t(lang, 'footer.reduceMotion')}
+          data-on={t(lang, 'footer.restoreMotion')}
+        >
+          {t(lang, 'footer.reduceMotion')}
+        </button>
+      </p>
+      <p class="small">{t(lang, 'footer.rights', { year })}</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // R-T1: footer switch forces the static tier, remembered in the browser.
+  const KEY = 'excalibur:motion';
+  const btn = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+  if (btn) {
+    const sync = () => {
+      const off = localStorage.getItem(KEY) === 'off';
+      btn.textContent = off ? btn.dataset.on! : btn.dataset.off!;
+      btn.setAttribute('aria-pressed', String(off));
+    };
+    sync();
+    btn.addEventListener('click', () => {
+      if (localStorage.getItem(KEY) === 'off') localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, 'off');
+      location.reload();
+    });
+  }
+</script>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: #d7d9dd;
+    padding: 56px 0 40px;
+    font-size: 0.95rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 32px;
+  }
+  .fw {
+    width: 220px;
+    margin-bottom: 14px;
+  }
+  .site-footer a {
+    color: var(--accent-on-dark);
+  }
+  .small {
+    font-size: 0.85rem;
+    color: #a3a7ad;
+  }
+  .motion {
+    font: inherit;
+    color: #d7d9dd;
+    background: none;
+    border: 1px solid #4b5058;
+    border-radius: 4px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  @media (max-width: 800px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

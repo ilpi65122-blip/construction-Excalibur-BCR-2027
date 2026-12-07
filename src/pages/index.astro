@@ -1,0 +1,39 @@
+---
+// R-L1: / sends the visitor to /nl/ or /pl/ when the browser prefers it, else /en/.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Excalibur BCR</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://www.excalibur-bcr.nl/en/" />
+    <link rel="alternate" hreflang="en" href="https://www.excalibur-bcr.nl/en/" />
+    <link rel="alternate" hreflang="nl" href="https://www.excalibur-bcr.nl/nl/" />
+    <link rel="alternate" hreflang="pl" href="https://www.excalibur-bcr.nl/pl/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.excalibur-bcr.nl/en/" />
+    <script is:inline>
+      (function () {
+        const langs = navigator.languages || [navigator.language || 'en'];
+        let pick = 'en';
+        for (let i = 0; i < langs.length; i++) {
+          const b = String(langs[i]).toLowerCase().split('-')[0];
+          if (b === 'en' || b === 'nl' || b === 'pl') {
+            pick = b;
+            break;
+          }
+        }
+        location.replace('/' + pick + '/');
+      })();
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=/en/" />
+    </noscript>
+  </head>
+  <body>
+    <p>
+      <a href="/en/">English</a> · <a href="/nl/">Nederlands</a> · <a href="/pl/">Polski</a>
+    </p>
+  </body>
+</html>

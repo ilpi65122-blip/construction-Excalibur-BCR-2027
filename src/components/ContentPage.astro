@@ -1,0 +1,231 @@
+---
+import { pathFor, t, type Lang, type PageKey } from '../lib/i18n';
+import { COMPANY } from '../lib/company';
+import { SHOWCASES } from '../lib/showcases';
+import services from '../../content/services.json';
+import LeadForm from './LeadForm.astro';
+interface Props {
+  lang: Lang;
+  page: PageKey;
+}
+const { lang, page } = Astro.props;
+const _ = (k: string) => t(lang, k);
+---
+
+<div class="wrap page">
+  {page === 'about' && (
+    <article>
+      <h1>{_('about.title')}</h1>
+      <p class="lead">{_('about.lead')}</p>
+      <h2>{_('about.modelTitle')}</h2>
+      <p>{_('about.model')}</p>
+      <div class="flow" aria-hidden="true">
+        <span>{_('home.model.contractor')}</span>
+        <span class="arrow">→</span>
+        <span class="mid">{_('home.model.company')}</span>
+        <span class="arrow">→</span>
+        <span>{_('home.model.freelancers')}</span>
+      </div>
+      <h2>{_('about.areaTitle')}</h2>
+      <p>{_('about.area')}</p>
+      <p>
+        <a class="btn" href={pathFor(lang, 'contact')}>
+          {_('cta.quote')}
+        </a>{' '}
+        <a class="btn btn--ghost" href={pathFor(lang, 'freelancers')}>
+          {_('cta.join')}
+        </a>
+      </p>
+    </article>
+  )}
+  {page === 'contractors' && (
+    <article>
+      <h1>{_('contractors.title')}</h1>
+      <p class="lead">{_('contractors.lead')}</p>
+      <h2>{_('contractors.whatTitle')}</h2>
+      <ul class="tiles">
+        {services.services.map((s) => (
+          <li>{_(`services.${s}`)}</li>
+        ))}
+      </ul>
+      <h2>{_('contractors.billTitle')}</h2>
+      <p>{_('contractors.bill')}</p>
+      <h2 id="quote">{_('contractors.formTitle')}</h2>
+      <LeadForm lang={lang} kind="quote" />
+    </article>
+  )}
+  {page === 'freelancers' && (
+    <article>
+      <h1>{_('freelancers.title')}</h1>
+      <p class="lead">{_('freelancers.lead')}</p>
+      <h2>{_('freelancers.howTitle')}</h2>
+      <p>{_('freelancers.how')}</p>
+      <h2>{_('freelancers.payTitle')}</h2>
+      <p>{_('freelancers.pay')}</p>
+      <h2 id="apply">{_('freelancers.formTitle')}</h2>
+      <LeadForm lang={lang} kind="freelancer" />
+    </article>
+  )}
+  {page === 'projects' && (
+    <article>
+      <h1>{_('projects.title')}</h1>
+      <p class="lead">{_('projects.lead')}</p>
+      {SHOWCASES.length === 0 ? (
+        <p class="soon">{_('projects.soon')}</p>
+      ) : (
+        <ul class="cards">
+          {SHOWCASES.map((s) => (
+            <li>
+              <a href={pathFor(lang, 'projects', s.slug)}>
+                <strong>{s.title[lang]}</strong>
+                <span>
+                  {s.place} · {s.year}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  )}
+  {page === 'contact' && (
+    <article>
+      <h1>{_('contact.title')}</h1>
+      <p class="lead">{_('contact.lead')}</p>
+      <dl class="facts">
+        <dt>{_('contact.email')}</dt>
+        <dd>
+          <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        </dd>
+        <dt>{_('contact.phone')}</dt>
+        <dd>{COMPANY.phone}</dd>
+        {COMPANY.whatsapp && (
+          <>
+            <dt>{_('contact.whatsapp')}</dt>
+            <dd>
+              <a href={`https://wa.me/${COMPANY.whatsapp.replace(/\D/g, '')}`}>{COMPANY.whatsapp}</a>
+            </dd>
+          </>
+        )}
+      </dl>
+      <h2>{_('cta.quote')}</h2>
+      <LeadForm lang={lang} kind="quote" />
+    </article>
+  )}
+  {page === 'privacy' && (
+    <article>
+      <h1>{_('privacy.title')}</h1>
+      <p class="lead">{_('privacy.lead')}</p>
+      <h2>{_('privacy.formsTitle')}</h2>
+      <p>{_('privacy.forms')}</p>
+      <h2>{_('privacy.cookiesTitle')}</h2>
+      <p>{_('privacy.cookies')}</p>
+      <h2>{_('privacy.rightsTitle')}</h2>
+      <p>{_('privacy.rights')}</p>
+      <p>
+        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+      </p>
+    </article>
+  )}
+  {page === 'imprint' && (
+    <article>
+      <h1>{_('imprint.title')}</h1>
+      <dl class="facts">
+        <dt>{_('imprint.company')}</dt>
+        <dd>{COMPANY.name}</dd>
+        <dt>{_('imprint.address')}</dt>
+        <dd>{COMPANY.address}</dd>
+        <dt>{_('imprint.kvk')}</dt>
+        <dd>{COMPANY.kvk}</dd>
+        <dt>{_('imprint.btw')}</dt>
+        <dd>{COMPANY.btw}</dd>
+        <dt>{_('imprint.email')}</dt>
+        <dd>
+          <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        </dd>
+      </dl>
+    </article>
+  )}
+</div>
+
+<style>
+  article > h2 {
+    margin-top: 1.6em;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+  }
+  .tiles {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .tiles li {
+    border: 2px solid var(--ink);
+    padding: 18px;
+    font-weight: 900;
+    font-size: 1.15rem;
+    border-left: 8px solid var(--accent);
+  }
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    font-weight: 900;
+    margin: 0 0 1em;
+  }
+  .flow span:not(.arrow) {
+    border: 2px solid var(--ink);
+    padding: 10px 14px;
+  }
+  .flow .mid {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .arrow {
+    color: var(--accent);
+    font-size: 1.4rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 24px;
+    margin: 0 0 2em;
+  }
+  .facts dt {
+    font-weight: 700;
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .cards a {
+    display: grid;
+    gap: 6px;
+    padding: 20px;
+    border: 2px solid var(--grey-2);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .soon {
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  @media (max-width: 520px) {
+    .facts {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .facts dd {
+      margin-bottom: 10px;
+    }
+  }
+</style>

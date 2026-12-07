@@ -1,0 +1,1 @@
+Last good copy of `website-showcase-feed/v1`, written by the site service (`service/`). One `<slug>.json` per published showcase. Empty until Geo publishes a project from the CRM; the Projects page then says "Projects coming soon".

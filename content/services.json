@@ -1,0 +1,5 @@
+{
+  "_note": "One list for S2 (services band) and the contractors page; S9 trade panels use `trades`. Signed by Geo 7 Dec 2026 (P1).",
+  "services": ["drywall", "ceilings", "insulation", "finishing", "staffing"],
+  "trades": ["drywall", "ceilings", "insulation", "finishing"]
+}
