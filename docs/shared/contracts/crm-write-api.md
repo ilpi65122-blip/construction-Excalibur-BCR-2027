@@ -5,7 +5,7 @@ readers: AI → AI
 shape: contract (conventions C1–C9 in README.md)
 gate: human sign-off
 status: signed (Geo, 7 December 2026)
-version: v1 (rev. 2, HUB-0009: value lists, field error codes, WA-09)
+version: v1 (rev. 3, HUB-0010: corrections marked and readable, voucher order, vatRule, meaning of sent)
 ticket: HUB-0002
 producer: 02 CRM
 consumer: 03 Smart Invoice
@@ -58,6 +58,8 @@ All paths are relative to the base. Bodies and answers use the formats in C3. Fi
 | `unit` | `hour`, `m2`, `m1`, `piece` | activity and buy-rate answers (data model `activity.unit`, `rateLine.unit`) |
 | field error `code` in `400 invalid` | `required` (missing), `invalidFormat` (wrong type or shape, e.g. a quantity with 3 decimals or a bad date), `tooLarge` (above the limit, or more digits than a quantity holds), `tooSmall` (at or below the minimum, e.g. `hours` `"0.00"`, or text empty after trimming), `unknownField` (field not in the whitelist, C4) | `error.fields[].code` (README C5) |
 | `flags` | `dayOver12h`, `weekOver60h` | timesheet read (§2) |
+| `vatRule` | `standard21`, `reverseCharge`, `zero` | invoice-draft and invoice answers (§6; data model R5) |
+| voucher `status` | `draft`, `confirmed`, `sent` | voucher answers (§5) |
 
 Rules for `400 invalid`: when a body has unknown fields, only those are reported (`unknownField`), nothing else is checked; otherwise every missing required field and every bad field is reported in one answer. A malformed id in the **path** is `404 notFound`, like an unknown one (never `400`). `flags` is always present in the timesheet read, as an empty list when there is no warning (the one exception to C3's "absent, never empty").
 
@@ -167,7 +169,7 @@ Errors: `409 rateNotFound` (R9: zero or two agreements match).
 }
 ```
 
-`confirmedAt`/`confirmedVia` only when confirmed. `flags` lists the data model's soft warnings for this timesheet: `dayOver12h`, `weekOver60h` (thresholds are CRM settings, Q6). Entry fields: `id`, `date`, `activityId`, `hours`, `billable`, `defectId` (if set). Measurement fields: `id`, `activityId`, `quantity`, `location` (if set). A freelancer actor asking for another freelancer is `404 notFound`.
+`confirmedAt`/`confirmedVia` only when confirmed. `flags` lists the data model's soft warnings for this timesheet: `dayOver12h`, `weekOver60h` (thresholds are CRM settings, Q6). Entry fields: `id`, `date`, `activityId`, `hours`, `billable`, `defectId` (if set), `correctsId` (only on a correction record). Measurement fields: `id`, `activityId`, `quantity`, `location` (if set), `correctsId` (only on a correction record). Correction records (§4) that landed in this week appear here with `correctsId`; they do not count for `flags`. A freelancer actor asking for another freelancer is `404 notFound`.
 
 ### 3. Writing hours and quantities (open weeks only)
 
@@ -197,6 +199,7 @@ The CRM creates the `timesheet` row on the first entry. Validation, each with it
 | `rateNotFound` | R9 finds zero or two agreements (sell, or this freelancer's buy) for the week; the week could never be submitted, so the entry is refused at once |
 | `defectNotOnProject` | `defectId` belongs to another project |
 | `nothingToConfirm` | confirm on a timesheet with no entries and no measurements |
+| `isCorrection` | `PATCH` or `DELETE` on a correction record (one with `correctsId`). A wrong correction is fixed by another correction (§4), never edited (R19). Checked in this order: `404 notFound`, then `409 isCorrection`, then `409 weekNotOpen` |
 
 Hours over the soft thresholds are **accepted** and appear in `flags` of the timesheet read (§2), not in the write answer, which is the entry or measurement alone (Q6). The CRM never changes a quantity or hour the bot sends; it stores it or refuses it.
 
@@ -217,7 +220,15 @@ Answer `201`:
 { "id": "0193b6a8-0008-7000-8000-000000000099", "entity": "measurement", "correctsId": "0193b6a8-0008-7000-8000-000000000001", "quantity": "-2.00", "weekRegisterId": "0193b6a8-0006-7000-8000-000000000012", "isoWeek": "2027-W12", "registerKind": "regular", "pricedAtIsoWeek": "2027-W10" }
 ```
 
-Errors: `404 notFound` (target missing, or not the freelancer actor's own); `409 targetNotFrozen` (the target's week is not `invoiced` or `locked`: edit it in §3 instead); `409 correctionBelowZero` (the corrected total would fall below zero). A correction goes through the manager's approval of the week it lands in, like any other entry.
+Errors: `404 notFound` (target missing, or not the freelancer actor's own); `409 targetNotFrozen` (the target's week is not `invoiced` or `locked`: edit it in §3 instead); `409 correctionBelowZero` (the corrected total would fall below zero). A correction goes through the manager's approval of the week it lands in, like any other entry. `hours`/`quantity` is the **difference** to book; the bot computes it against `total` from the read below, so earlier corrections are counted.
+
+`GET /corrections?correctsId=<id>` — scope `bot:read`, same visibility as `POST /corrections` (freelancer actor: own records only; staff: any). Every correction of one frozen record, so the bot can show the current total before proposing another.
+
+```json
+{ "correctsId": "0193b6a8-0008-7000-8000-000000000001", "entity": "measurement", "isoWeek": "2027-W10", "original": "95.00", "total": "93.00", "items": [ { "id": "0193b6a8-0008-7000-8000-000000000099", "quantity": "-2.00", "isoWeek": "2027-W12", "registerKind": "regular" } ] }
+```
+
+Fields: `correctsId`, `entity` (`timesheetEntry` or `measurement`), `isoWeek` (the **target's** week), `original` (the target's own hours or quantity), `total` (`original` + every correction), `items` (each correction: `id`, `hours` or `quantity`, `isoWeek` and `registerKind` of the register it landed in). No corrections yet: `items` is an empty list and `total` equals `original`. Errors: `404 notFound` as for `POST /corrections`.
 
 ### 5. Productiebon (production voucher)
 
@@ -242,9 +253,9 @@ Rules: `buy` may be requested in any week state (a preview for the freelancer to
 
 `GET /vouchers/{voucherId}/pdf` — `200 application/pdf`; `409 pdfNotReady` before that.
 
-`POST /vouchers/{voucherId}/confirm` — the freelancer said yes to a `buy` voucher: status `confirmed`. Freelancer actor, own voucher only. Answer `200` with the voucher. (Confirming the voucher does not confirm the timesheet; the bot calls §3 `confirm` too.)
+`POST /vouchers/{voucherId}/confirm` — the freelancer said yes to a `buy` voucher: status `confirmed`, from `draft` **or** `sent` (the bot usually delivers the PDF first and the freelancer answers after). Confirming an already confirmed voucher changes nothing. Freelancer actor, own voucher only. Answer `200` with the voucher. (Confirming the voucher does not confirm the timesheet; the bot calls §3 `confirm` too.)
 
-`POST /vouchers/{voucherId}/sent` — the bot reports that it delivered the PDF. Body: `channel` (enum `telegram`,`whatsapp`,`email`), `sentAt` (datetime). Status becomes `sent`. Answer `200`.
+`POST /vouchers/{voucherId}/sent` — the bot reports that it delivered the PDF **to the freelancer** (buy side) or to the contractor (sell side, once delivery is switched live). It is **not** called when staff ask for a productiebon in their own chat to look at it. Body: `channel` (enum `telegram`,`whatsapp`,`email`), `sentAt` (datetime). Status becomes `sent`; on a voucher that is already `confirmed` the status stays `confirmed` and only `channel` and `sentAt` are recorded. Answer `200`. `409 pdfNotReady` before the PDF exists; a `sentAt` more than 5 minutes in the future is `400 invalid` (`tooLarge`).
 
 Errors: `409 rateNotFound`, `409 nothingToVoucher` (no entries or measurements for that freelancer in that week).
 
@@ -336,6 +347,10 @@ Both sides run every case (C9). CRM: real API against a synthetic database. Smar
 | WA-10 | same `Idempotency-Key` twice | one record, same answer; different body → `409 idempotencyKeyReused` | retries reuse the key |
 | WA-11 | correction of a locked W10 measurement on W12 | booked in W12 regular register, priced at W10 (−2.00 × 28.00 = −€ 56.00 sell, −2.00 × 18.00 = −€ 36.00 buy) | — |
 | WA-12 | correction of an entry in an open week | `409 targetNotFrozen` | edits instead |
+| WA-24 | timesheet read of a week holding a correction; `PATCH`/`DELETE` on it | the correction has `correctsId` and is left out of `flags`; edit answers `409 isCorrection` (after `404`, before `weekNotOpen`) | shows corrections apart; never offers to edit one |
+| WA-25 | second correction of the W10 measurement after a first of −2.00 | `GET /corrections` answers `original` `"95.00"`, `total` `"93.00"`, one item | sends the difference against `total`, not against `original` |
+| WA-26 | voucher sent, then confirmed; voucher confirmed, then sent | both end `confirmed`; the second `/sent` only records `channel` and `sentAt` | calls `/sent` only after delivering to the freelancer, never for a staff preview |
+| WA-27 | invoice-draft answer | `vatRule` is one of `standard21`, `reverseCharge`, `zero` | maps all three |
 | WA-13 | sell voucher by a freelancer; sell voucher on an open week | `403 forbidden`; `409 weekNotApproved` | — |
 | WA-14 | voucher PDF polling | `pdfReady` false → true; `409 pdfNotReady` before | stops after 2 minutes with a message |
 | WA-15 | invoice draft by staff on approved W10 | lines and totals equal the worked example, `vatRule = reverseCharge`, `status = draft`, no number | never sends an amount field |
@@ -355,6 +370,7 @@ Both sides run every case (C9). CRM: real API against a synthetic database. Smar
 | v1 | HUB-0002 | first version, signed by Geo 7 December 2026 | — |
 | v1 rev. 1 | HUB-0008 | `GET /projects` (list) and `GET /projects/{projectId}/freelancers` (staff only), tests WA-21–23; data model fields from CRM-0003 marked as present | yes: two new read endpoints, nothing removed or changed (C4) |
 | v1 rev. 2 | HUB-0009 | value lists (`unit`, field error codes, `flags`), `400 invalid` reporting rules, WA-09 corrected to match §3 (the write answer is the entry; flags come from the timesheet read). All checked against the CRM code on main (`src/api/bot/door.ts`, `src/api/bot/reads.ts`) | yes: writes down what both sides already do; no field, endpoint or rule changed |
+| v1 rev. 3 | HUB-0010 | correction records marked with `correctsId` in the timesheet read and protected by `409 isCorrection`; new read `GET /corrections?correctsId=`; voucher confirm allowed from `sent`, `/sent` after confirm keeps `confirmed`; meaning of `sent`; `vatRule` and voucher `status` values; tests WA-24–27. Built in the CRM as CRM-0036; checked against CRM main 23122c5 (`src/api/bot/corrections.ts`, `reads.ts`, `writes.ts`, `vouchers.ts`) | yes: one new read, one optional answer field, one new `409` code (C4); nothing removed |
 
 ## What this unblocks
 
