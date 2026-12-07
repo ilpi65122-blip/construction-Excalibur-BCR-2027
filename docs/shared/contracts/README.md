@@ -26,7 +26,7 @@ A contract is the **only** thing one project may assume about another. Each cont
 | Contract file | Version | Producer → Consumer | First needed by | Ticket | Status |
 |---|---|---|---|---|---|
 | [`crm-write-api.md`](crm-write-api.md) | v1 | Smart Invoice → CRM | Bot creating timesheets / productiebonnen | HUB-0002 | signed (Geo, 7 Dec 2026) |
-| `jarvis-read-doors.md` | v1 | CRM, Smart Invoice, Website → JARVIS | JARVIS signals | HUB-0003 | to write |
+| [`jarvis-read-doors.md`](jarvis-read-doors.md) | v1 | CRM, Smart Invoice, Website → JARVIS | JARVIS signals | HUB-0003 | signed (Geo, 7 Dec 2026) |
 | `crm-lead-intake.md` | v1 | Website → CRM | Website contact form | HUB-0004 | to write |
 | `website-showcase-feed.md` | v1 | CRM → Website | Website showcases | HUB-0005 | to write |
 
