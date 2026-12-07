@@ -4,7 +4,7 @@ home: repo
 readers: AI → AI, AI → human
 shape: templates/brief.md
 gate: human sign-off
-status: draft
+status: signed — Geo, 7 Dec 2026 (with WEB-0001)
 ---
 
 # 01 Website — brief
