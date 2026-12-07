@@ -1,0 +1,158 @@
+---
+import { pathFor, t, type Lang } from '../lib/i18n';
+import { COMPANY } from '../lib/company';
+interface Props {
+  lang: Lang;
+  kind: 'quote' | 'freelancer';
+}
+const { lang, kind } = Astro.props;
+const id = `form-${kind}`;
+---
+
+<form
+  class="lead-form"
+  id={id}
+  method="post"
+  action={`/api/forms/${kind}`}
+  novalidate
+  data-lead-form
+  data-kind={kind}
+  data-lang={lang}
+  data-email={COMPANY.email}
+  data-msg-sending={t(lang, 'form.sending')}
+  data-msg-thanks={t(lang, 'form.thanks')}
+  data-msg-failed={t(lang, 'form.failed')}
+  data-msg-required={t(lang, 'form.required')}
+  data-msg-email={t(lang, 'form.invalidEmail')}
+  data-msg-check={t(lang, 'form.check')}
+  data-msg-toolong={t(lang, 'form.tooLong')}
+>
+  <div class="row">
+    <label>
+      <span>{t(lang, 'form.name')} *</span>
+      <input name="name" autocomplete="name" required maxlength="120" />
+    </label>
+    <label>
+      <span>{t(lang, 'form.email')} *</span>
+      <input name="email" type="email" autocomplete="email" required maxlength="254" />
+    </label>
+  </div>
+  <div class="row">
+    <label>
+      <span>{t(lang, 'form.phone')}</span>
+      <input name="phone" type="tel" autocomplete="tel" maxlength="32" />
+    </label>
+    <label>
+      <span>{t(lang, 'form.company')}</span>
+      <input name="companyName" autocomplete="organization" maxlength="160" />
+    </label>
+  </div>
+  <label>
+    <span>{t(lang, kind === 'quote' ? 'form.messageQuote' : 'form.messageJoin')}</span>
+    <textarea name="message" rows="5" maxlength="2000"></textarea>
+  </label>
+  <!-- Spam honeypot (contract crm-lead-intake: must stay empty). Hidden from people and screen readers. -->
+  <div class="hp" aria-hidden="true">
+    <label>
+      Website <input name="website" tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+  <p class="privacy">
+    {t(lang, 'form.privacy').split('.')[0]}.{' '}
+    <a href={pathFor(lang, 'privacy')}>{t(lang, 'footer.privacy')}</a>
+  </p>
+  <button class="btn" type="submit">
+    {t(lang, 'form.send')}
+  </button>
+  <div class="status" role="status" aria-live="polite"></div>
+  <div class="fallback" hidden>
+    <a class="btn btn--ghost" data-mailto href="#">
+      {t(lang, 'form.openEmail')}
+    </a>
+    <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+  </div>
+</form>
+
+<script>
+  import { initLeadForms } from '../scripts/lead-form';
+  initLeadForms();
+</script>
+
+<style>
+  .lead-form {
+    display: grid;
+    gap: 16px;
+    max-width: 760px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  label {
+    display: grid;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  input,
+  textarea {
+    font: 500 1rem/1.4 var(--font);
+    padding: 12px 14px;
+    border: 2px solid var(--grey-2);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    width: 100%;
+  }
+  [aria-invalid='true'] {
+    border-color: #b3261e;
+  }
+  input:focus,
+  textarea:focus {
+    border-color: var(--ink);
+    outline: none;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .privacy {
+    font-size: 0.9rem;
+    color: var(--grey-6);
+    margin: 0;
+  }
+  button {
+    justify-self: start;
+  }
+  button[disabled] {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .status {
+    font-weight: 700;
+  }
+  .status[data-state='ok'] {
+    color: #1f7a3a;
+  }
+  .status[data-state='error'] {
+    color: #b3261e;
+  }
+  .fallback[hidden] {
+    display: none;
+  }
+  .fallback {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

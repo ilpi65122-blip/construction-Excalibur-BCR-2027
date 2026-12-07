@@ -1,0 +1,11 @@
+{
+  "_note": "S5 day counter. Not in the CRM data model or the showcase feed yet, so entered by hand (spec Data). PLACEHOLDER until a real project is entered.",
+  "placeholder": true,
+  "durationDays": 214,
+  "phases": [
+    { "key": "home.numbers.phase1", "day": 1 },
+    { "key": "home.numbers.phase2", "day": 48 },
+    { "key": "home.numbers.phase3", "day": 121 },
+    { "key": "home.numbers.phase4", "day": 214 }
+  ]
+}

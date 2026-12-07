@@ -1,0 +1,19 @@
+---
+import light from '../assets/brand/excalibur-bcr-wordmark-colour.svg?raw';
+import dark from '../assets/brand/excalibur-bcr-wordmark-colour-on-dark.svg?raw';
+interface Props {
+  onDark?: boolean;
+}
+const svg = (Astro.props.onDark ? dark : light).replace(
+  '<svg ',
+  '<svg role="img" aria-label="Excalibur BCR" ',
+);
+---
+
+<span class="wordmark" set:html={svg} />
+<style>
+  .wordmark :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+</style>

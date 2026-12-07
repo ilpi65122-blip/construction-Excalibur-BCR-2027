@@ -1,0 +1,26 @@
+---
+import '../styles/global.css';
+import { LANGS, t } from '../lib/i18n';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>404 · Excalibur BCR</title>
+  </head>
+  <body>
+    <main class="wrap page">
+      {LANGS.map((l) => (
+        <section lang={l}>
+          <h2>{t(l, 'notFound.title')}</h2>
+          <p>
+            <a href={`/${l}/`}>{t(l, 'notFound.back')}</a>
+          </p>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>

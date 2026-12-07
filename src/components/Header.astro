@@ -1,0 +1,188 @@
+---
+import { LANGS, pathFor, t, type Lang, type PageKey } from '../lib/i18n';
+import Wordmark from './Wordmark.astro';
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  sub?: string;
+}
+const { lang, page, sub } = Astro.props;
+const nav: PageKey[] = ['projects', 'contractors', 'freelancers', 'about', 'contact'];
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={pathFor(lang, 'home')} aria-label="Excalibur BCR">
+      <Wordmark />
+    </a>
+    <nav class="nav" aria-label={t(lang, 'nav.menu')}>
+      <ul>
+        {nav.map((p) => (
+          <li>
+            <a href={pathFor(lang, p)} aria-current={p === page ? 'page' : undefined}>
+              {t(lang, `nav.${p}`)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="tools">
+      <ul class="langs" aria-label={t(lang, 'lang.label')}>
+        {LANGS.map((l) => (
+          <li>
+            <a
+              href={pathFor(l, page, sub)}
+              hreflang={l}
+              lang={l}
+              aria-current={l === lang ? 'true' : undefined}
+              title={t(l, `lang.${l}`)}
+              data-lang-switch
+            >
+              {l.toUpperCase()}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn quote" href={pathFor(lang, 'contact')}>
+        {t(lang, 'cta.quote')}
+      </a>
+      <details class="mobile">
+        <summary>{t(lang, 'nav.menu')}</summary>
+        <ul>
+          {nav.map((p) => (
+            <li>
+              <a href={pathFor(lang, p)}>{t(lang, `nav.${p}`)}</a>
+            </li>
+          ))}
+          <li>
+            <a href={pathFor(lang, 'contact')}>{t(lang, 'cta.quote')}</a>
+          </li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Edge case: changing language mid-scroll opens the same section in the other language.
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const sections = [...document.querySelectorAll<HTMLElement>('section[id]')];
+      const current = sections.filter((s) => s.getBoundingClientRect().top <= window.innerHeight / 3).pop();
+      if (current) a.href = a.href.split('#')[0] + '#' + current.id;
+    });
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--grey-2);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 68px;
+  }
+  .brand {
+    flex: none;
+    display: block;
+    width: 190px;
+  }
+  .nav {
+    flex: 1;
+  }
+  .nav ul,
+  .langs,
+  .mobile ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 22px;
+  }
+  .nav a,
+  .langs a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .nav a[aria-current='page'] {
+    box-shadow: inset 0 -3px 0 var(--accent);
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-left: auto;
+  }
+  .langs {
+    gap: 10px;
+  }
+  .langs a {
+    font-size: 0.85rem;
+    color: var(--grey-6);
+  }
+  .langs a[aria-current='true'] {
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .quote {
+    padding: 0.7em 1em;
+    font-size: 0.9rem;
+  }
+  .mobile {
+    display: none;
+    position: relative;
+  }
+  .mobile summary {
+    cursor: pointer;
+    font-weight: 700;
+    list-style: none;
+    padding: 8px 4px;
+  }
+  .mobile ul {
+    position: absolute;
+    right: 0;
+    top: 44px;
+    flex-direction: column;
+    gap: 0;
+    background: var(--paper);
+    border: 1px solid var(--grey-2);
+    min-width: 220px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  }
+  .mobile ul a {
+    display: block;
+    padding: 14px 18px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  @media (max-width: 1080px) {
+    .nav,
+    .quote {
+      display: none;
+    }
+    .mobile {
+      display: block;
+    }
+  }
+  @media (max-width: 420px) {
+    .brand {
+      width: 150px;
+    }
+    .bar {
+      gap: 10px;
+    }
+    .tools {
+      gap: 10px;
+    }
+  }
+</style>

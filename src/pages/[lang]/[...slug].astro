@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import ContentPage from '../../components/ContentPage.astro';
+import ProjectPage from '../../components/ProjectPage.astro';
+import { LANGS, PAGES, SLUGS, type Lang, type PageKey } from '../../lib/i18n';
+import { SHOWCASES } from '../../lib/showcases';
+
+export function getStaticPaths() {
+  const out: { params: { lang: Lang; slug: string }; props: { page: PageKey; showcase?: string } }[] = [];
+  for (const lang of LANGS) {
+    for (const page of PAGES) {
+      if (page === 'home') continue;
+      out.push({ params: { lang, slug: SLUGS[lang][page] }, props: { page } });
+    }
+    for (const s of SHOWCASES) {
+      out.push({
+        params: { lang, slug: `${SLUGS[lang].projects}/${s.slug}` },
+        props: { page: 'projects', showcase: s.slug },
+      });
+    }
+  }
+  return out;
+}
+const lang = Astro.params.lang as Lang;
+const { page, showcase } = Astro.props;
+---
+
+{showcase ? (
+  <Base lang={lang} page="projects" sub={showcase}>
+    <ProjectPage lang={lang} slug={showcase} />
+  </Base>
+) : (
+  <Base lang={lang} page={page}>
+    <ContentPage lang={lang} page={page} />
+  </Base>
+)}

@@ -1,0 +1,110 @@
+---
+// S1 — the crane lifts the "I" out of the wordmark. Static tier shows the final (lifted) state.
+import wordmark from '../../assets/brand/excalibur-bcr-wordmark-colour.svg?raw';
+import { t, type Lang } from '../../lib/i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const inner = wordmark.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+// Split the wordmark into letters (ink) and the I (gold) so the I can move.
+const iPath = inner.match(/<path d="[^"]*" fill="#A87B1E"\/>/)![0];
+const letters = inner.replace(iPath, '');
+const I_CX = 528.7; // centre of the I (assets/logo, cap height 83 units)
+const I_TOP = 48.2;
+const LIFT = 330; // final lift (static tier shows this state)
+const JIB_Y = -470;
+const lattice = Array.from({ length: 22 }, (_, i) => i);
+---
+
+<section id="lift" class="s1" data-story="lift" data-lift={LIFT} aria-labelledby="s1-title">
+  <div class="stage">
+    <h1 id="s1-title" class="sr-only">
+      Excalibur BCR
+    </h1>
+    <svg
+      class="scene"
+      viewBox="0 -560 1300 760"
+      role="img"
+      aria-label="Excalibur BCR: a crane lifts the letter I out of the name."
+    >
+      <g class="crane" fill="none" stroke="#15171B" stroke-width="5">
+        <!-- mast -->
+        <rect x="1210" y={JIB_Y} width="44" height={199 - JIB_Y} />
+        {lattice.map((i) => (
+          <path d={`M1210 ${JIB_Y + i * 30} L1254 ${JIB_Y + (i + 1) * 30}`} stroke-width="3" />
+        ))}
+        <!-- jib and counter-jib -->
+        <rect x="120" y={JIB_Y} width="1170" height="26" />
+        {Array.from({ length: 39 }, (_, i) => (
+          <path d={`M${120 + i * 30} ${JIB_Y + 26} L${135 + i * 30} ${JIB_Y}`} stroke-width="3" />
+        ))}
+        <path d={`M1232 ${JIB_Y} L1232 ${JIB_Y - 70} L180 ${JIB_Y}`} stroke-width="3" />
+        <path d={`M1232 ${JIB_Y - 70} L1290 ${JIB_Y}`} stroke-width="3" />
+        <rect x="1240" y={JIB_Y + 26} width="50" height="40" fill="#15171B" />
+        <rect x="1166" y={JIB_Y + 26} width="44" height="40" fill="#15171B" />
+        <!-- trolley -->
+        <rect x={I_CX - 22} y={JIB_Y + 26} width="44" height="14" fill="#15171B" />
+      </g>
+      <g class="letters" set:html={letters} />
+      <g class="swing" data-pivot-x={I_CX} data-pivot-y={JIB_Y + 40}>
+        <line
+          class="cable"
+          x1={I_CX}
+          x2={I_CX}
+          y1={JIB_Y + 40}
+          y2={I_TOP - 26 - LIFT}
+          stroke="#15171B"
+          stroke-width="3"
+          data-y2={I_TOP - 26}
+        ></line>
+        <g class="hook" fill="#15171B" transform={`translate(0 ${-LIFT})`}>
+          <rect x={I_CX - 14} y={I_TOP - 30} width="28" height="12" rx="2"></rect>
+          <path d={`M${I_CX - 3} ${I_TOP - 18} h6 v8 a9 9 0 1 1 -14 7 h5 a4.5 4.5 0 1 0 3 -4 z`}></path>
+        </g>
+        <g class="i-object" transform={`translate(0 ${-LIFT})`} set:html={iPath} />
+      </g>
+    </svg>
+    <p class="line">{t(lang, 'home.hero.line')}</p>
+    <p class="scroll" aria-hidden="true">
+      {t(lang, 'home.hero.scroll')} ↓
+    </p>
+  </div>
+</section>
+
+<style>
+  .s1 {
+    background: var(--paper);
+  }
+  .stage {
+    min-height: calc(100svh - 68px);
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 24px var(--pad) 40px;
+    gap: 18px;
+  }
+  .scene {
+    width: min(1100px, 100%);
+    max-height: 62svh;
+    height: auto;
+    overflow: visible;
+  }
+  .line {
+    font-weight: 900;
+    font-size: clamp(1.3rem, 3.2vw, 2.4rem);
+    text-align: center;
+    max-width: 24ch;
+    margin: 0;
+    line-height: 1.15;
+  }
+  .scroll {
+    font-weight: 700;
+    color: var(--grey-6);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+  :global([data-tier='static']) .scroll {
+    display: none;
+  }
+</style>

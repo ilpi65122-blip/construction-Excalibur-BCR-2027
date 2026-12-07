@@ -1,0 +1,10 @@
+{
+  "_note": "Company details for the footer, contact and imprint. Every value marked PLACEHOLDER blocks the production build (R-PH1). Geo supplies the real values before going live.",
+  "name": "Excalibur BCR",
+  "address": "PLACEHOLDER address",
+  "kvk": "PLACEHOLDER",
+  "btw": "PLACEHOLDER",
+  "email": "PLACEHOLDER@excalibur-bcr.nl",
+  "phone": "PLACEHOLDER",
+  "whatsapp": null
+}
