@@ -5,7 +5,7 @@ readers: AI → AI
 shape: contract (conventions C1–C9 in README.md)
 gate: human sign-off
 status: signed (Geo, 7 December 2026)
-version: v1
+version: v1 (rev. 1, HUB-0012: optional fields on A9 lines and A12, resume overlap)
 ticket: HUB-0003
 producers: 02 CRM, 03 Smart Invoice, 01 Website (site service)
 consumer: 04 JARVIS
@@ -35,7 +35,7 @@ Source: CRM data model (`construction-Exc-BCR-CRM` · `specs/data-model.md`, sig
 | Website | `https://www.excalibur-bcr.nl/api/v1/jarvis/` | `WEB_TOKEN_JARVIS` | `jarvis:read` |
 
 5. **Pace.** JARVIS reads on a schedule (default every 15 minutes, full re-read nightly). Rate limit 60 requests per minute per door. A door that is down is itself a signal (JARVIS records it and retries next run, C6).
-6. **Incremental reads.** Lists marked *incremental* accept `updatedSince` (C7). Records on these lists are never hard-deleted (data model: archived instead), so `updatedSince` misses nothing. Timesheet entries and measurements **can** be deleted while a week is open, so they are read per week register as a full set (§A7, §A8) and replace JARVIS's copy; the CRM bumps a register's `updatedAt` whenever anything inside it changes, so JARVIS knows which weeks to re-read.
+6. **Incremental reads.** Lists marked *incremental* accept `updatedSince` (C7). Records on these lists are never hard-deleted (data model: archived instead), so `updatedSince` misses nothing. Timesheet entries and measurements **can** be deleted while a week is open, so they are read per week register as a full set (§A7, §A8) and replace JARVIS's copy; the CRM bumps a register's `updatedAt` whenever anything inside it changes, so JARVIS knows which weeks to re-read. A register's `updatedAt` never moves backwards, but it is stamped before the CRM's transaction commits, so a change can become visible with an `updatedAt` slightly older than the last one a reader saw: an incremental reader resumes `updatedSince` with an overlap (JARVIS uses 5 minutes) and de-duplicates by id.
 
 ## A. CRM door
 
@@ -51,10 +51,10 @@ All lists use C7 paging. Every item also has `id` and `updatedAt`. Money in cent
 | A6 | `GET /assignments` *incremental* | `projectId`, `freelancerId` | `projectId`, `freelancerId`, `fromDate`, `toDate` (if set) | `role` (free text) |
 | A7 | `GET /week-registers` *incremental* | `projectId`, `isoWeek`, `state` | `projectId`, `isoWeek`, `kind`, `state`, `stateChangedAt`, `timesheets`: [`freelancerId`, `confirmedAt` (if set), `confirmedVia` (if set)] | `stateChangedBy`, `rejectReason` |
 | A8 | `GET /week-registers/{id}/contents` (full set, not paged) | — | `entries`: [`id`, `freelancerId`, `date`, `activityId`, `hours`, `billable`, `correctsId`, `defectId`]; `measurements`: [`id`, `freelancerId`, `activityId`, `quantity`, `correctsId`] (each optional field only if set) | `reason`, `location` |
-| A9 | `GET /invoices` *incremental* | `kind`, `projectId`, `status` | `kind`, `relationId`, `projectId` (if set), `number`, `externalNumber`, `issueDate`, `dueDate` (once issued), `status`, `vatRule`, `netCents`, `vatCents`, `grossCents`, `creditsId` (if set), `lines`: [`weekRegisterId`, `activityId`, `freelancerId`, `unit`, `quantity`, `rateCents`, `amountCents`, `isCorrection`, `correctsWeekRegisterId`] | line `description`, `pdfPath` |
+| A9 | `GET /invoices` *incremental* | `kind`, `projectId`, `status` | `kind`, `relationId`, `projectId` (if set), `number`, `externalNumber`, `issueDate`, `dueDate` (once issued), `status`, `vatRule`, `netCents`, `vatCents`, `grossCents`, `creditsId` (if set), `lines`: [`weekRegisterId` (if set), `activityId` (if set), `freelancerId` (if set), `unit` (if set), `quantity` (if set), `rateCents` (if set), `amountCents`, `isCorrection`, `correctsWeekRegisterId` (if set)]. Lines of `purchase` invoices from a supplier or affiliate have no week, activity, unit, quantity or rate (the amount is typed from the received invoice, data model R2); freelancer purchase lines have no rate | line `description`, `pdfPath` |
 | A10 | `GET /costs` *incremental* | `projectId` | `projectId`, `relationId` (if set), `category`, `date`, `amountCents`, `purchaseInvoiceId` (if set) | `description` |
 | A11 | `GET /payments` *incremental* | `direction` | `direction`, `date`, `amountCents`, `invoiceId` or `costId`, `method` | `bankReference` |
-| A12 | `GET /defects/summary` | `projectId` | per (`projectId`, `activityId`, `status`): `count`, `reworkHours` (Σ non-billable hours of entries tagged with those defects), `oldestFoundDate` (the earliest `foundDate` in the group: an age, like A13) | single defects, `description`, `causedByFreelancerId` (data model allows counts, hours and status only) |
+| A12 | `GET /defects/summary` | `projectId` | per (`projectId`, `activityId` (if set; absent for defects reported without an activity), `status`): `count`, `reworkHours` (Σ non-billable hours of entries tagged with those defects), `oldestFoundDate` (the earliest `foundDate` in the group: an age, like A13) | single defects, `description`, `causedByFreelancerId` (data model allows counts, hours and status only) |
 | A13 | `GET /leads/summary` | — | per (`kind`, `status`): `count`, `oldestCreatedAt` | every lead field (data model: count and age only) |
 | A14 | `GET /audit/summary` | `date` (required) | per (`door`, `entity`, `action`): `count` | who, what, before/after |
 | A15 | `GET /settings` | — | `dayHoursFlag` ("12.00"), `weekHoursFlag` ("60.00") (Q6) | everything else |
@@ -125,6 +125,13 @@ C5, plus: `400 invalid` for an unknown filter or a bad `updatedSince`; `404 notF
 | JR-09 | C1 on a build with a placeholder | `placeholdersInBuild > 0` | JARVIS raises a warning |
 | JR-10 | worked example of the data model loaded in the CRM | — | JARVIS computes, for W10+W11: revenue € 10,628.00, freelancer cost € 6,842.00, other costs € 800.00, gross margin € 2,986.00, margin 28.10 %, CPI 1.39, SPI 0.84, WALL productivity 2.46 m²/h, unbilled € 5,592.00, cash € 1,142.00 |
 | JR-11 | door down (connection refused / `503`) | — | records "door down" as a signal, retries next run, no crash |
+
+## Revisions
+
+| Rev. | Ticket | Change | Compatible |
+|---|---|---|---|
+| v1 | HUB-0003 | first version, signed by Geo 7 December 2026 | — |
+| v1 rev. 1 | HUB-0012 | A9 line fields `weekRegisterId`, `activityId`, `freelancerId`, `unit`, `quantity`, `rateCents`, `correctsWeekRegisterId` marked "(if set)" (purchase invoice lines, CRM milestone 12); A12 `activityId` "(if set)"; rule 6 says incremental readers resume with an overlap (register `updatedAt` monotonic per CRM-0048 but stamped before commit). Checked against CRM main (`src/api/jarvis/routes.ts`: nulls stripped with `jsonb_strip_nulls`) | yes: the CRM already omits null fields (C3); nothing removed |
 
 ## What this unblocks
 
