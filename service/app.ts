@@ -1,6 +1,6 @@
 /** The site service: one small process behind nginx at https://www.excalibur-bcr.nl/api/ (WEB-0002). */
-import Fastify, { type FastifyInstance } from 'fastify';
-import { timingSafeEqual } from 'node:crypto';
+import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import type { Config } from './config.ts';
 import { forwardLead, mapForm, SpamGuard } from './leads.ts';
 import { amsterdamDate, State } from './state.ts';
@@ -9,6 +9,8 @@ export interface AppDeps {
   state?: State;
   fetchImpl?: typeof fetch;
   spam?: SpamGuard;
+  /** Clock for the door's rate window (tests). */
+  now?: () => number;
 }
 
 export function buildApp(cfg: Config, deps: AppDeps = {}): { app: FastifyInstance; state: State } {
@@ -46,26 +48,76 @@ export function buildApp(cfg: Config, deps: AppDeps = {}): { app: FastifyInstanc
     });
   }
 
-  // jarvis-read-doors §C: GET only, bearer token WEB_TOKEN_JARVIS.
+  // jarvis-read-doors §C: GET only, bearer token WEB_TOKEN_JARVIS, C5 errors with X-Request-Id,
+  // 60 requests a minute, no cookies and nothing personal (only counts, states and times).
+  const MESSAGES: Record<string, string> = {
+    unauthenticated: 'Token missing or not valid.',
+    methodNotAllowed: 'This door is read-only.',
+    invalid: 'Query fails validation.',
+    notFound: 'No such path on this door.',
+    rateLimited: 'Over 60 requests a minute.',
+  };
+  const fail = (
+    reply: FastifyReply,
+    id: string,
+    status: number,
+    code: string,
+    fields?: { field: string; code: string }[],
+  ) =>
+    reply
+      .code(status)
+      .send({ error: { code, message: MESSAGES[code], requestId: id, ...(fields ? { fields } : {}) } });
   const authed = (h?: string) => {
     if (!cfg.jarvisToken || !h?.startsWith('Bearer ')) return false;
     const a = Buffer.from(h.slice(7));
     const b = Buffer.from(cfg.jarvisToken);
     return a.length === b.length && timingSafeEqual(a, b);
   };
-  const door = (path: string, handler: (q: Record<string, string>) => unknown) => {
+  const window = { start: 0, count: 0 };
+  const now = deps.now ?? Date.now;
+  /** Calendar date check (2026-02-30 is not a date). */
+  const isDate = (v: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    const d = new Date(`${v}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+  };
+
+  type Query = Record<string, string | string[] | undefined>;
+  const door = (path: string, params: string[], handler: (q: Query) => unknown) => {
     app.route({
       method: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
       url: `/api/v1/jarvis${path}`,
       handler: async (req, reply) => {
-        if (!authed(req.headers.authorization))
-          return reply.code(401).send({ error: { code: 'unauthenticated' } });
-        if (req.method !== 'GET') return reply.code(405).send({ error: { code: 'methodNotAllowed' } });
-        return handler(req.query as Record<string, string>);
+        const id = randomUUID();
+        void reply.header('x-request-id', id).header('cache-control', 'no-store');
+        if (!authed(req.headers.authorization)) return fail(reply, id, 401, 'unauthenticated');
+        if (req.method !== 'GET' && req.method !== 'HEAD') return fail(reply, id, 405, 'methodNotAllowed');
+        const t = now();
+        if (t - window.start >= 60_000) Object.assign(window, { start: t, count: 0 });
+        if (++window.count > 60) {
+          void reply.header(
+            'retry-after',
+            String(Math.max(1, Math.ceil((window.start + 60_000 - t) / 1000))),
+          );
+          return fail(reply, id, 429, 'rateLimited');
+        }
+        const q = req.query as Query;
+        const unknown = Object.keys(q).filter((k) => !params.includes(k));
+        if (unknown.length)
+          return fail(
+            reply,
+            id,
+            400,
+            'invalid',
+            unknown.map((field) => ({ field, code: 'unknown' })),
+          );
+        const r = handler(q);
+        if (r instanceof Array) return fail(reply, id, 400, 'invalid', r);
+        return r;
       },
     });
   };
-  door('/health', () => ({
+  door('/health', [], () => ({
     status: state.health(),
     buildVersion: cfg.buildVersion,
     builtAt: cfg.builtAt,
@@ -77,11 +129,22 @@ export function buildApp(cfg: Config, deps: AppDeps = {}): { app: FastifyInstanc
       ...(state.relay.lastForwardFailedAt ? { lastForwardFailedAt: state.relay.lastForwardFailedAt } : {}),
     },
   }));
-  door('/showcases', () => ({ items: [...state.showcases.values()] }));
-  door('/forms/stats', (q) => {
+  door('/showcases', [], () => ({ items: [...state.showcases.values()] }));
+  door('/forms/stats', ['date'], (q) => {
     const date = q.date ?? amsterdamDate();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: { code: 'invalid' } };
+    if (typeof date !== 'string' || !isDate(date)) return [{ field: 'date', code: 'invalidFormat' }];
     return { date, items: state.statsFor(date) };
+  });
+  // Any other path on the door: C5 404 (after the token check, so the door does not reveal its paths).
+  app.route({
+    method: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    url: '/api/v1/jarvis/*',
+    handler: async (req, reply) => {
+      const id = randomUUID();
+      void reply.header('x-request-id', id).header('cache-control', 'no-store');
+      if (!authed(req.headers.authorization)) return fail(reply, id, 401, 'unauthenticated');
+      return fail(reply, id, 404, 'notFound');
+    },
   });
 
   return { app, state };
