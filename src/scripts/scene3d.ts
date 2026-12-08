@@ -3,6 +3,7 @@
  * Same maths as the SVG version (src/lib/story.ts); the SVG stays in the page for screen readers and as the fallback.
  */
 import * as THREE from 'three';
+import { metal, realLook } from './gl-look';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import wordmark from '../assets/brand/excalibur-bcr-wordmark-colour.svg?raw';
 import { liftState, swing } from '../lib/story';
@@ -43,14 +44,15 @@ export function mount3d(section: HTMLElement): void {
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, box.width / box.height, 10, 8000);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8bcc4, 2.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+  realLook(renderer, scene, 1);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8bcc4, 0.8));
+  const sun = new THREE.DirectionalLight(0xfff3e0, 2.2);
   sun.position.set(-600, 900, 1400);
   scene.add(sun);
 
   const ink = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.55, metalness: 0.2 });
-  const gold = new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.35, metalness: 0.75 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0x2a2e35, roughness: 0.5, metalness: 0.6 });
+  const gold = metal(GOLD, 0.28);
+  const steel = metal(0x3a3f47, 0.42);
 
   // World units = SVG units; flip Y so SVG y-down becomes 3D y-up.
   const world = new THREE.Group();

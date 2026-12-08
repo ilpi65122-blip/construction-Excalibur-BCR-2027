@@ -9,7 +9,15 @@ interface Props {
 }
 const { lang } = Astro.props;
 const _ = (k: string, v?: Record<string, string | number>) => t(lang, k, v);
-const PH = '/assets/placeholder';
+/** WEB-0017: photoreal generated illustrations (labelled "Illustration"; real site photos replace them). Steps 2 and 4 reuse 3 and 5 until their own images exist. */
+const ILL = '/assets/illustrations';
+const stepImage: Record<number, string> = {
+  1: 'room-1-measure',
+  2: 'room-3-board',
+  3: 'room-3-board',
+  4: 'room-5-handover',
+  5: 'room-5-handover',
+};
 const steps = [1, 2, 3, 4, 5];
 const FLOORS = 12;
 ---
@@ -60,10 +68,10 @@ const FLOORS = 12;
           {_('label.illustration')}
         </span>
         <img
-          src={`${PH}/PH-TIMELAPSE-${n}.svg`}
+          src={`${ILL}/${stepImage[n]}.webp`}
           alt={_(`home.build.step${n}`)}
-          width="1600"
-          height="1000"
+          width="1024"
+          height="688"
           loading="lazy"
           decoding="async"
         />
@@ -133,14 +141,7 @@ const FLOORS = 12;
       <span class="label-tag label-tag--ph" data-placeholder="PH-TOWER-DUSK">
         {_('label.illustration')}
       </span>
-      <img
-        src={`${PH}/PH-TOWER-DUSK.svg`}
-        alt=""
-        width="1000"
-        height="1400"
-        loading="lazy"
-        decoding="async"
-      />
+      <img src={`${ILL}/tower-dusk.webp`} alt="" width="688" height="1024" loading="lazy" decoding="async" />
       <ol class="strips">
         {Array.from({ length: FLOORS }, (_x, i) => FLOORS - i).map((n) => (
           <li>
@@ -167,10 +168,10 @@ const FLOORS = 12;
           {_('label.illustration')}
         </span>
         <img
-          src={`${PH}/PH-BEFORE-1.svg`}
+          src={`${ILL}/room-1-measure.webp`}
           alt=""
-          width="1600"
-          height="1000"
+          width="1024"
+          height="688"
           loading="lazy"
           decoding="async"
         />
@@ -180,7 +181,14 @@ const FLOORS = 12;
         <span class="label-tag label-tag--ph" data-placeholder="PH-AFTER-1">
           {_('label.illustration')}
         </span>
-        <img src={`${PH}/PH-AFTER-1.svg`} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+        <img
+          src={`${ILL}/room-5-handover.webp`}
+          alt=""
+          width="1024"
+          height="688"
+          loading="lazy"
+          decoding="async"
+        />
         <figcaption>{_('home.beforeAfter.after')}</figcaption>
       </figure>
       <label class="ba-range">
@@ -376,7 +384,7 @@ const FLOORS = 12;
   :global(html:not([data-tier='static'])) .frames {
     display: block;
     position: relative;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
     max-height: 72vh;
   }
   :global(html:not([data-tier='static'])) .frame {
@@ -389,7 +397,7 @@ const FLOORS = 12;
   }
   :global(html:not([data-tier='static'])) .frame img {
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
   }
   :global(html:not([data-tier='static'])) .frame figcaption {
     display: none;
@@ -515,10 +523,10 @@ const FLOORS = 12;
     margin: 0;
     padding: 0;
     position: absolute;
-    left: 26%;
-    right: 26%;
-    top: 11.4%;
-    bottom: 8.6%;
+    left: 15%;
+    right: 17%;
+    top: 5%;
+    bottom: 15%;
     display: grid;
     grid-template-rows: repeat(12, 1fr);
   }

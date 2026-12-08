@@ -11,6 +11,7 @@ import wordmark from '../assets/brand/excalibur-bcr-wordmark-colour.svg?raw';
 import { doorDeg, portalCamera, vanDrive, wheelDeg } from '../lib/story';
 import { shouldDropToLite } from '../lib/tier';
 import { claimSlot } from './gl-slot';
+import { metal, paint, realLook, rubber, shadowFloor, shadowSun, tinted } from './gl-look';
 
 const INK = 0x15171b;
 const GOLD = 0xa87b1e;
@@ -49,20 +50,21 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 5, 9000);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8bcc4, 2.1));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.position.set(800, 1400, 1200);
-  scene.add(sun);
+  realLook(renderer, scene, 0.95);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa0a8, 0.6));
+  const sun = shadowSun(0xfff3e0, 2.6, { x: 900, y: 1600, z: 1100 }, 1400);
+  scene.add(sun, sun.target);
+  const floor = shadowFloor(6000);
+  scene.add(floor);
 
   const mat = (color: number, rough = 0.5, metal = 0.1) =>
     new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-  const body = mat(BODY, 0.45, 0.15);
-  const ink = mat(INK, 0.6, 0.2);
-  const gold = mat(GOLD, 0.35, 0.75);
-  const glass = mat(0x5b7bab, 0.25, 0);
-  glass.side = THREE.DoubleSide;
-  const tyre = mat(0x111214, 0.9, 0);
-  const rim = mat(0x8a8f98, 0.4, 0.7);
+  const body = paint(BODY, 0.3);
+  const ink = mat(INK, 0.55, 0.2);
+  const gold = metal(GOLD, 0.3);
+  const glass = tinted();
+  const tyre = rubber();
+  const rim = metal(0xb4b9c0, 0.25);
   const dark = new THREE.MeshBasicMaterial({ color: 0x050608 });
 
   const van = new THREE.Group();
@@ -83,9 +85,10 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
   const shell = new THREE.ExtrudeGeometry(profile, {
     depth: WID,
     bevelEnabled: true,
-    bevelSize: 6,
-    bevelThickness: 6,
-    bevelSegments: 2,
+    bevelSize: 10,
+    bevelThickness: 10,
+    bevelSegments: 6,
+    curveSegments: 24,
   });
   shell.translate(0, 0, -WID / 2);
   van.add(new THREE.Mesh(shell, body));
@@ -98,13 +101,13 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
   };
   // Gold stripe both sides, bumper, side windows of the cab, windscreen.
   // Gold stripe both sides; bumper.
-  for (const side of [1, -1]) box(LEN, 26, 4, gold, 0, 362 - 245, side * (WID / 2 + 7));
-  box(LEN + 20, 18, WID + 20, ink, 0, 362 - 301, 0);
+  for (const side of [1, -1]) box(LEN, 26, 4, gold, 0, 362 - 245, side * (WID / 2 + 13));
+  box(LEN + 30, 18, WID + 34, ink, 0, 362 - 301, 0);
   // Cab side windows: the 2D van's triangle (580,104)-(672,168)-(580,168), on both sides.
   const tri = new THREE.Shape([P(584, 110), P(664, 166), P(584, 166)]);
   for (const side of [1, -1]) {
     const w = new THREE.Mesh(new THREE.ShapeGeometry(tri), glass);
-    w.position.z = side * (WID / 2 + 7);
+    w.position.z = side * (WID / 2 + 11);
     van.add(w);
   }
   // Windscreen along the slope (560,90)-(690,170), lifted a little off the body.
@@ -114,7 +117,7 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
   ws.rotation.z = -slope;
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(120, WID - 70), glass);
   pane.rotation.x = -Math.PI / 2;
-  pane.position.y = 7;
+  pane.position.y = 12;
   ws.add(pane);
   van.add(ws);
 
@@ -131,7 +134,7 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
     }
   }
   logo.scale.set(0.36, -0.36, 0.36);
-  logo.position.set(P(110, 0).x, 362 - 130, WID / 2 + 8);
+  logo.position.set(P(110, 0).x, 362 - 130, WID / 2 + 11);
   van.add(logo);
 
   // Wheels: four, turned by distance ÷ radius.
@@ -139,7 +142,7 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
   for (const wx of [190, 700])
     for (const side of [1, -1]) {
       const w = new THREE.Group();
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 40, 28), tyre);
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 40, 48), tyre);
       t.rotation.x = Math.PI / 2;
       const r = new THREE.Mesh(new THREE.CylinderGeometry(26, 26, 42, 20), rim);
       r.rotation.x = Math.PI / 2;
@@ -154,7 +157,7 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
   const doorH = 362 - 125 - (362 - 298);
   const doorY = (362 - 298 + 362 - 125) / 2;
   const hole = new THREE.Mesh(new THREE.PlaneGeometry(WID - 30, doorH - 10), dark);
-  hole.position.set(REAR_X - 7, doorY, 0);
+  hole.position.set(REAR_X - 11, doorY, 0);
   hole.rotation.y = -Math.PI / 2;
   van.add(hole);
   // cargo space only: rear doors to behind the cab (svg x 560), so it never pokes through the bonnet
@@ -166,7 +169,7 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
   van.add(tunnel);
   const doors = [1, -1].map((side) => {
     const hinge = new THREE.Group();
-    hinge.position.set(REAR_X - 9, doorY, side * (WID / 2));
+    hinge.position.set(REAR_X - 13, doorY, side * (WID / 2));
     const leaf = new THREE.Mesh(new THREE.BoxGeometry(6, doorH, WID / 2 - 2), body);
     leaf.position.z = -side * (WID / 4);
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(8, 26, WID / 2 - 2), gold);
@@ -174,6 +177,10 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
     hinge.add(leaf, stripe);
     van.add(hinge);
     return { hinge, side };
+  });
+
+  van.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).material !== dark) o.castShadow = true;
   });
 
   // State from the two sections' scroll progress (dispatched by home.ts).
@@ -258,6 +265,9 @@ export function mountVan(s2: HTMLElement, s3: HTMLElement): void {
         canvas.style.opacity = String(1 - c.dark);
       }
       if (host === s2Top) canvas.style.opacity = '1';
+      floor.position.x = van.position.x;
+      sun.position.set(van.position.x + 900, 1600, 1100);
+      sun.target.position.set(van.position.x, 0, 0);
       renderer.render(scene, camera);
     }
     raf = requestAnimationFrame(frame);
