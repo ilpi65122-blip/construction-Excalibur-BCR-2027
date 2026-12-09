@@ -1,6 +1,7 @@
 # Changelog — 01 Website + hub
 
 ## Unreleased
+- Time-lapse steps 2 and 4 get their own photoreal images; before/after shows its own room, finished, with a worker in hi-vis (WEB-0018).
 - Photoreal look: generated photos (labelled Illustration) replace the drawings in the time-lapse, tower at dusk and before/after; the 3D crane and van get real lighting, reflections, shadows and painted-metal materials (WEB-0017).
 - The code-built 3D van is final: its placeholder tag is gone from S2. Visitor counter picked: self-hosted GoatCounter, installed with the go-live (WEB-0016).
 - Full tier: 3D van driving in S2 and the door fly-through in S3, one WebGL canvas on screen at a time (WEB-0010). S4 shows one step line instead of crossfading captions (WEB-0015).

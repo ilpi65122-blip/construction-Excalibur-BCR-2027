@@ -9,13 +9,13 @@ interface Props {
 }
 const { lang } = Astro.props;
 const _ = (k: string, v?: Record<string, string | number>) => t(lang, k, v);
-/** WEB-0017: photoreal generated illustrations (labelled "Illustration"; real site photos replace them). Steps 2 and 4 reuse 3 and 5 until their own images exist. */
+/** WEB-0017/0018: photoreal generated illustrations (labelled "Illustration"; real site photos replace them). */
 const ILL = '/assets/illustrations';
 const stepImage: Record<number, string> = {
   1: 'room-1-measure',
-  2: 'room-3-board',
+  2: 'room-2-frame',
   3: 'room-3-board',
-  4: 'room-5-handover',
+  4: 'room-4-ceiling',
   5: 'room-5-handover',
 };
 const steps = [1, 2, 3, 4, 5];
@@ -168,7 +168,7 @@ const FLOORS = 12;
           {_('label.illustration')}
         </span>
         <img
-          src={`${ILL}/room-1-measure.webp`}
+          src={`${ILL}/office-unfinished.webp`}
           alt=""
           width="1024"
           height="688"
@@ -182,7 +182,7 @@ const FLOORS = 12;
           {_('label.illustration')}
         </span>
         <img
-          src={`${ILL}/room-5-handover.webp`}
+          src={`${ILL}/office-finished.webp`}
           alt=""
           width="1024"
           height="688"
