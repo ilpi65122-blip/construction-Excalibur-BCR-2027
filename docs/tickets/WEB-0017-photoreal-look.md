@@ -1,6 +1,6 @@
 # WEB-0017 Photoreal look: generated photos and real materials in 3D
 
-Status: in progress (2026-12-08). Steps 2 and 4 of the time-lapse and a separate before/after room follow when the image service's daily limit resets.
+Status: done (2026-12-09).
 
 Geo, 8 Dec 2026, after opening the local preview: "is not realistic like the video i send you .. is more like an animated version". He picked "Yes, about 9 credits for stills" on the card (Higgsfield credits on his account).
 
@@ -18,4 +18,9 @@ Geo, 8 Dec 2026, after opening the local preview: "is not realistic like the vid
 - [x] No line drawing left in S4, S6, S7; every generated image is labelled "Illustration"
 - [x] `build:production` still fails while illustrations stand in for real photos
 - [x] unit 65, e2e 31 pass; screenshots at 1440 and 375 px checked
-- [ ] Steps 2 and 4 get their own images (next day)
+- [x] Steps 2 and 4 get their own images (WEB-0018)
+
+## Follow-up WEB-0018 (2026-12-09)
+- Time-lapse steps 2 (`room-2-frame`, metal studs) and 4 (`room-4-ceiling`, taped walls and suspended ceiling) now have their own images, from the same camera position as steps 1, 3 and 5.
+- Before/after moved to its own room: `office-unfinished` → `office-finished`, with a worker in a hi-vis vest checking the wall (spec S7).
+- 3 more credits, 8 in total (Geo approved about 9).
