@@ -13,4 +13,6 @@ This repo is the hub: the shared blueprint, standard, glossary, contracts, templ
 
 Start with [CLAUDE.md](CLAUDE.md), then [docs/shared/BLUEPRINT.md](docs/shared/BLUEPRINT.md), [docs/shared/STANDARD.md](docs/shared/STANDARD.md) and [BRIEF.md](BRIEF.md).
 
+To run the website, CRM and JARVIS demo on a Windows PC with one double-click, see [desktop/README.md](desktop/README.md).
+
 Status: blueprint only — no application code yet.
