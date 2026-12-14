@@ -1,6 +1,7 @@
 # Changelog — 01 Website + hub
 
 ## Unreleased
+- One-step VPS install for all four apps (`deploy/vps/`), tested with all four running together; site service rebuilds now work under the systemd sandbox and certificate renewals reach port 80 (HUB-0016).
 - Time-lapse steps 2 and 4 get their own photoreal images; before/after shows its own room, finished, with a worker in hi-vis (WEB-0018).
 - Photoreal look: generated photos (labelled Illustration) replace the drawings in the time-lapse, tower at dusk and before/after; the 3D crane and van get real lighting, reflections, shadows and painted-metal materials (WEB-0017).
 - The code-built 3D van is final: its placeholder tag is gone from S2. Visitor counter picked: self-hosted GoatCounter, installed with the go-live (WEB-0016).

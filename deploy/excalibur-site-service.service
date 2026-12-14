@@ -12,7 +12,9 @@ ExecStart=/usr/bin/node service/main.ts
 Restart=on-failure
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/srv/excalibur-www/current/content/showcases /srv/excalibur-www/current/public/showcases /srv/excalibur-www/current/dist
+# The showcase sync rebuilds the site: Astro also writes .astro/ and node_modules/.astro/ (HUB-0016;
+# without them every rebuild failed under ProtectSystem=strict). Both exist after the first build.
+ReadWritePaths=/srv/excalibur-www/current/content/showcases /srv/excalibur-www/current/public/showcases /srv/excalibur-www/current/dist /srv/excalibur-www/current/.astro /srv/excalibur-www/current/node_modules/.astro
 
 [Install]
 WantedBy=multi-user.target

@@ -2,7 +2,7 @@
 
 Going live is Geo's decision and waits for: the Hostinger VPS (ADR-0002), the company details (KvK, BTW, address, e-mail, phone) in `content/company.json`, real photos replacing every `PH-*` placeholder, a native check of the Dutch and Polish text (ADR-0003), and the trademark check in `assets/logo/README.md`. `npm run build:production` refuses to build while any placeholder is left.
 
-Steps once those are in place:
+All four apps are installed together by `deploy/vps/install.sh` (runbook: `deploy/vps/README.md`); it leaves the website off until the production build passes. The steps below are what it does for the website:
 
 1. VPS: user `excalibur-www`, Node 24, nginx, certbot for `excalibur-bcr.nl` and `www.excalibur-bcr.nl`.
 2. `git clone` to `/srv/excalibur-www/current`, `npm ci`, `npm run build:production`.
