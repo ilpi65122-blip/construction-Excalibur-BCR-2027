@@ -50,15 +50,22 @@ const nav: PageKey[] = ['projects', 'contractors', 'freelancers', 'about', 'cont
         <i aria-hidden="true"></i>
       </a>
       <details class="mobile">
-        <summary>{t(lang, 'nav.menu')}</summary>
+        <summary>
+          <span class="when-closed">{t(lang, 'nav.menu')}</span>
+          <span class="when-open">{t(lang, 'home.rooms.close')}</span>
+        </summary>
         <ul>
           {nav.map((p) => (
             <li>
-              <a href={pathFor(lang, p)}>{t(lang, `nav.${p}`)}</a>
+              <a href={pathFor(lang, p)} aria-current={p === page ? 'page' : undefined}>
+                {t(lang, `nav.${p}`)}
+              </a>
             </li>
           ))}
           <li>
-            <a href={pathFor(lang, 'contact')}>{t(lang, 'cta.quote')}</a>
+            <a class="menu-cta" href={pathFor(lang, 'contact')}>
+              {t(lang, 'cta.quote')}
+            </a>
           </li>
         </ul>
       </details>
@@ -75,6 +82,19 @@ const nav: PageKey[] = ['projects', 'contractors', 'freelancers', 'about', 'cont
       if (current) a.href = a.href.split('#')[0] + '#' + current.id;
     });
   });
+  // Phone menu: Escape closes it and puts the focus back on its button.
+  const menu = document.querySelector<HTMLDetailsElement>('details.mobile');
+  if (menu) {
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
+    // turning the phone or widening the window: never leave the page locked behind a hidden menu
+    window.matchMedia('(min-width: 1081px)').addEventListener('change', (e) => {
+      if (e.matches) menu.open = false;
+    });
+  }
 </script>
 
 <style>
@@ -150,23 +170,79 @@ const nav: PageKey[] = ['projects', 'contractors', 'freelancers', 'about', 'cont
     list-style: none;
     padding: 8px 4px;
   }
+  /* WEB-0022 phone menu: a full-screen panel with big links */
+  .when-open,
+  .mobile[open] .when-closed {
+    display: none;
+  }
+  .mobile[open] .when-open {
+    display: inline;
+  }
+  .brand,
+  .langs,
+  .mobile summary {
+    position: relative;
+    z-index: 2;
+  }
   .mobile ul {
-    position: absolute;
-    right: 0;
-    top: 44px;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    height: 100dvh;
+    overflow-y: auto;
     flex-direction: column;
+    justify-content: safe center;
     gap: 0;
-    background: var(--paper);
-    border: 1px solid var(--grey-2);
-    min-width: 220px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    padding: 84px var(--pad) 28px;
+    background:
+      linear-gradient(rgba(8, 12, 18, 0.9), rgba(8, 12, 18, 0.97)),
+      url('/assets/illustrations/tex-studs.webp') 50% 50% / cover;
+    animation: menu-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .mobile li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .mobile li:last-child {
+    border: 0;
+    margin-top: 28px;
   }
   .mobile ul a {
     display: block;
-    padding: 14px 18px;
-    color: var(--ink);
+    padding: 0.3em 0;
+    color: #fff;
     text-decoration: none;
-    font-weight: 700;
+    font-family: var(--display);
+    font-stretch: 62%;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: min(2.7rem, 7.6svh);
+    line-height: 1.05;
+  }
+  .mobile ul a[aria-current='page'] {
+    color: var(--accent-on-dark);
+  }
+  .mobile ul a.menu-cta {
+    font: 700 1.1rem/1 var(--font);
+    text-transform: none;
+    text-align: center;
+    padding: 1.1em;
+    border-radius: 999px;
+    background: var(--paint);
+    color: var(--ink);
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      translate: 0 -16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mobile ul {
+      animation: none;
+    }
+  }
+  :global(html:has(details.mobile[open])) {
+    overflow: hidden;
   }
   /* WEB-0019 overlay header on the home page: small, floating, the nav in a frosted pill */
   .site-header--overlay {
@@ -220,6 +296,9 @@ const nav: PageKey[] = ['projects', 'contractors', 'freelancers', 'about', 'cont
     height: 9px;
     border-radius: 50%;
     background: var(--accent-on-dark);
+  }
+  .site-header--overlay .quote {
+    border: 1px solid rgba(255, 255, 255, 0.45);
   }
   .site-header--overlay .mobile summary {
     background: rgba(255, 255, 255, 0.85);

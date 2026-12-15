@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Wordmark from '../components/Wordmark.astro';
 import { LANGS, t } from '../lib/i18n';
 ---
 
@@ -9,18 +10,79 @@ import { LANGS, t } from '../lib/i18n';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#15171b" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>404 · Excalibur BCR</title>
   </head>
   <body>
-    <main class="wrap page">
-      {LANGS.map((l) => (
-        <section lang={l}>
-          <h2>{t(l, 'notFound.title')}</h2>
-          <p>
-            <a href={`/${l}/`}>{t(l, 'notFound.back')}</a>
-          </p>
-        </section>
-      ))}
+    <main class="lost">
+      <a class="logo" href="/en/" aria-label="Excalibur BCR">
+        <Wordmark onDark />
+      </a>
+      <h1 class="mega">404</h1>
+      <ul>
+        {LANGS.map((l) => (
+          <li lang={l}>
+            <h2>{t(l, 'notFound.title')}</h2>
+            <a class="pill" href={`/${l}/`}>
+              {t(l, 'notFound.back')}
+              <i aria-hidden="true"></i>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <span class="label-tag label-tag--ph tag" data-placeholder="PH-404">
+        {t('en', 'label.illustration')}
+      </span>
     </main>
   </body>
 </html>
+
+<style>
+  .lost {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 32px var(--pad) 64px;
+    color: #fff;
+    background: #070b12 url('/assets/illustrations/not-found.webp') 70% 50% / cover;
+  }
+  .lost::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(0deg, rgba(7, 11, 18, 0.92), rgba(7, 11, 18, 0.25) 70%);
+  }
+  .logo {
+    width: 190px;
+  }
+  h1 {
+    font-size: clamp(8rem, 30vw, 26rem);
+    color: var(--accent-on-dark);
+    margin: 0;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 24px;
+  }
+  li {
+    border-top: 2px solid var(--accent-on-dark);
+    padding-top: 16px;
+  }
+  h2 {
+    font-size: 1.35rem;
+    margin: 0 0 16px;
+  }
+  .tag {
+    inset: auto 14px 14px auto;
+  }
+</style>

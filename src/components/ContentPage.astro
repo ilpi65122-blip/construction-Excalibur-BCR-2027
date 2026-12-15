@@ -75,6 +75,9 @@ const words = (s: string) => s.split(' ');
     </section>
 
     <section class="pg pg--ink pg--studs bill">
+      <span class="label-tag label-tag--ph pg-tag" data-placeholder="PH-STUDS">
+        {_('label.illustration')}
+      </span>
       <div class="wrap bill-in">
         <div>
           <header class="pg-head" data-reveal>
@@ -198,6 +201,9 @@ const words = (s: string) => s.split(' ');
     </section>
 
     <section class="pg pg--ink pg--gear" id="pay">
+      <span class="label-tag label-tag--ph pg-tag" data-placeholder="PH-GEAR">
+        {_('label.illustration')}
+      </span>
       <div class="wrap">
         <header class="pg-head" data-reveal>
           <p class="eyebrow">02</p>
@@ -223,7 +229,10 @@ const words = (s: string) => s.split(' ');
         </header>
         <ul class="trade-chips" data-stagger>
           {services.trades.map((s) => (
-            <li data-spot>
+            <li data-spot style={`--photo: url('${ILL}/tool-${s}.webp')`}>
+              <span class="label-tag label-tag--ph" data-placeholder={`PH-TOOL-${s.toUpperCase()}`}>
+                {_('label.illustration')}
+              </span>
               <Blueprint kind={s as 'drywall' | 'ceilings' | 'insulation' | 'finishing'} draw />
               <strong>{_(`trades.${s}`)}</strong>
             </li>
@@ -272,6 +281,9 @@ const words = (s: string) => s.split(' ');
     </section>
 
     <section class="pg pg--ink pg--atrium">
+      <span class="label-tag label-tag--ph pg-tag" data-placeholder="PH-ATRIUM">
+        {_('label.illustration')}
+      </span>
       <div class="wrap">
         <header class="pg-head" data-reveal>
           <p class="eyebrow">01</p>
@@ -306,7 +318,10 @@ const words = (s: string) => s.split(' ');
         </header>
         <ul class="values" data-stagger>
           {[1, 2, 3].map((n) => (
-            <li data-spot data-tilt>
+            <li data-spot data-tilt style={`--photo: url('${ILL}/value-${n}.webp')`}>
+              <span class="label-tag label-tag--ph" data-placeholder={`PH-VALUE-${n}`}>
+                {_('label.illustration')}
+              </span>
               <span class="value-n">{pad2(n)}</span>
               <h3>{_(`about.v${n}T`)}</h3>
               <p>{_(`about.v${n}`)}</p>
@@ -477,42 +492,49 @@ const words = (s: string) => s.split(' ');
 )}
 
 {(page === 'privacy' || page === 'imprint') && (
-  <div class="wrap page">
-    {page === 'privacy' && (
-      <article>
-        <h1>{_('privacy.title')}</h1>
-        <p class="lead">{_('privacy.lead')}</p>
-        <h2>{_('privacy.formsTitle')}</h2>
-        <p>{_('privacy.forms')}</p>
-        <h2>{_('privacy.cookiesTitle')}</h2>
-        <p>{_('privacy.cookies')}</p>
-        <h2>{_('privacy.rightsTitle')}</h2>
-        <p>{_('privacy.rights')}</p>
-        <p>
-          <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
-        </p>
-      </article>
-    )}
-    {page === 'imprint' && (
-      <article>
-        <h1>{_('imprint.title')}</h1>
-        <dl class="facts">
-          <dt>{_('imprint.company')}</dt>
-          <dd>{COMPANY.name}</dd>
-          <dt>{_('imprint.address')}</dt>
-          <dd>{COMPANY.address}</dd>
-          <dt>{_('imprint.kvk')}</dt>
-          <dd>{COMPANY.kvk}</dd>
-          <dt>{_('imprint.btw')}</dt>
-          <dd>{COMPANY.btw}</dd>
-          <dt>{_('imprint.email')}</dt>
-          <dd>
-            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
-          </dd>
-        </dl>
-      </article>
-    )}
-  </div>
+  <>
+    <header class="phead">
+      <div class="wrap">
+        <h1 class="mega mega--md">{_(`${page}.title`)}</h1>
+        {page === 'privacy' && <p class="lead lead--dark">{_('privacy.lead')}</p>}
+      </div>
+    </header>
+    <div class="pg--light">
+      <div class="wrap page">
+        {page === 'privacy' && (
+          <article>
+            <h2>{_('privacy.formsTitle')}</h2>
+            <p>{_('privacy.forms')}</p>
+            <h2>{_('privacy.cookiesTitle')}</h2>
+            <p>{_('privacy.cookies')}</p>
+            <h2>{_('privacy.rightsTitle')}</h2>
+            <p>{_('privacy.rights')}</p>
+            <p>
+              <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+            </p>
+          </article>
+        )}
+        {page === 'imprint' && (
+          <article>
+            <dl class="facts">
+              <dt>{_('imprint.company')}</dt>
+              <dd>{COMPANY.name}</dd>
+              <dt>{_('imprint.address')}</dt>
+              <dd>{COMPANY.address}</dd>
+              <dt>{_('imprint.kvk')}</dt>
+              <dd>{COMPANY.kvk}</dd>
+              <dt>{_('imprint.btw')}</dt>
+              <dd>{COMPANY.btw}</dd>
+              <dt>{_('imprint.email')}</dt>
+              <dd>
+                <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+              </dd>
+            </dl>
+          </article>
+        )}
+      </div>
+    </div>
+  </>
 )}
 
 <script>

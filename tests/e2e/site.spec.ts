@@ -183,3 +183,62 @@ for (const width of [375, 768, 1024, 1440]) {
     await ctx.close();
   });
 }
+
+test('WEB-0022 phone menu covers the screen, Escape closes it', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });
+  const p = await ctx.newPage();
+  await p.goto('/en/');
+  await p.locator('details.mobile summary').click();
+  const panel = p.locator('details.mobile ul');
+  await expect(panel).toBeVisible();
+  const box = (await panel.boundingBox())!;
+  expect(Math.round(box.width)).toBe(375);
+  expect(Math.round(box.height)).toBe(667);
+  for (const a of await panel.locator('a').all()) await expect(a).toBeInViewport({ ratio: 1 });
+  await p.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await p.locator('details.mobile summary').click();
+  await panel.getByRole('link', { name: 'About' }).click();
+  await expect(p).toHaveURL(/\/en\/about\/$/);
+  await ctx.close();
+});
+
+test('WEB-0022 an empty form marks the fields and goes to the first one', async ({ page }) => {
+  await page.goto('/en/contact/');
+  const form = page.locator('[data-lead-form]');
+  await form.locator('button[type=submit]').click();
+  await expect(form.locator('[name=name]')).toBeFocused();
+  await expect(form.locator('[aria-invalid=true]')).toHaveCount(2);
+  await form.locator('[name=name]').fill('Test');
+  await expect(form.locator('[aria-invalid=true]')).toHaveCount(1);
+});
+
+test('WEB-0022 the 404 page offers the way back in three languages', async ({ page }) => {
+  const res = await page.goto('/en/does-not-exist/');
+  expect(res!.status()).toBe(404);
+  for (const l of ['en', 'nl', 'pl'])
+    await expect(page.locator(`li[lang=${l}] a[href="/${l}/"]`)).toBeVisible();
+});
+
+test('WEB-0022 nothing is wider than the screen, and the hero button is on it', async ({ browser }) => {
+  test.setTimeout(120_000);
+  for (const [width, height] of [
+    [320, 640],
+    [375, 812],
+    [667, 375],
+    [812, 375],
+    [768, 1024],
+    [1024, 768],
+    [1920, 1080],
+  ]) {
+    const ctx = await browser.newContext({ viewport: { width, height } });
+    const p = await ctx.newPage();
+    for (const path of ['', 'projects/', 'contractors/', 'freelancers/', 'about/', 'contact/', 'privacy/']) {
+      await p.goto(`/en/${path}`);
+      const extra = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(extra, `/en/${path} at ${width} px`).toBeLessThanOrEqual(0);
+      if (!path) await expect(p.locator('#lift .pill')).toBeInViewport({ ratio: 1 });
+    }
+    await ctx.close();
+  }
+});

@@ -22,8 +22,15 @@ gate: human sign-off on the PR
 ## Quality pass (Geo, 15 Dec 2026: "be more careful and professional")
 Found by looking at every home section in en, nl and pl, and fixed: cards under the truck cut off; "VERDIEPING", "WYKOŃCZENIA?" and "Opdrachtgevers" broken or cut; the S6 sequence opened on the finished room; the crane crossed out "BCR"; outlined trade titles blotted on phones; people cropped out of phone hero photos. A new e2e test checks every title on the pages in the menu, in three languages at 375, 768, 1024 and 1440 px.
 
+## Rest of the site (Geo, 15 Dec 2026: "not only screenshots i gave you … many stuff that need improvements")
+- Phone menu: a full-screen panel with big links instead of a small dropdown; Escape closes it.
+- Footer: page links, a quote button and a skyline; it stays at the bottom on short pages.
+- 404: a designed page in three languages. Privacy, Imprint and project detail pages get the same header and title band as the rest. Project detail pages have not been seen on screen yet: there are no showcases to show.
+- Form: marks the wrong fields and goes to the first one; clearer error and thank-you messages.
+- About (values) and Freelancers (trades): photo cards. Contractors: the gold line runs along the job steps while scrolling.
+
 ## Images
-Generated with GPT Image 2.6 on Geo's account, all labelled "Illustration" with a `PH-…` id (R-PH1). They are stand-ins, never presented as Excalibur projects; real site photos replace them.
+Generated with GPT Image 2.6 on Geo's account. Every scene carries the "Illustration" label with a `PH-…` id (R-PH1); the three background textures (plaster wall, gold plaster, metal studs: `tex-*.webp`) do not. They are stand-ins, never presented as Excalibur projects; real site photos replace them.
 
 ## Open for Geo
 - Room texts on the floor explorer are drafts.

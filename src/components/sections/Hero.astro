@@ -333,4 +333,28 @@ const letters = inner.replace(iPath, '');
       display: none;
     }
   }
+  /* a phone held sideways: everything, buttons included, fits on the screen */
+  @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+    .stage {
+      min-height: 0;
+    }
+    .copy {
+      bottom: 16px;
+      max-width: 46vw;
+    }
+    .line {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .lead {
+      opacity: 0;
+    }
+    .scroll {
+      display: none;
+    }
+  }
 </style>

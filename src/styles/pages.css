@@ -944,3 +944,80 @@ html.motion .phero-scroll span {
     font-size: clamp(2.2rem, 12.4vw, 5.2rem);
   }
 }
+
+/* ---------- WEB-0022: title band of the plain pages, photo cards, job line ---------- */
+.phead {
+  color: #fff;
+  padding: clamp(130px, 14vw, 210px) 0 clamp(36px, 5vw, 70px);
+  background:
+    linear-gradient(90deg, rgba(10, 15, 22, 0.9), rgba(10, 15, 22, 0.55)),
+    url('/assets/illustrations/tex-studs.webp') 50% 40% / cover,
+    var(--navy);
+}
+.phead a {
+  color: var(--accent-on-dark);
+}
+.phead .mega {
+  margin-bottom: 0.15em;
+}
+.page article > h2:first-child {
+  margin-top: 0;
+}
+.pg {
+  position: relative;
+}
+.pg-tag {
+  inset: auto 14px 14px auto;
+}
+.values li,
+.trade-chips li {
+  position: relative;
+  color: #fff;
+  background:
+    linear-gradient(0deg, rgba(8, 12, 18, 0.94) 15%, rgba(8, 12, 18, 0.55) 55%, rgba(8, 12, 18, 0.2)),
+    var(--photo) 50% 50% / cover,
+    var(--navy);
+}
+.values li {
+  min-height: clamp(320px, 30vw, 440px);
+}
+.values li p {
+  color: rgba(255, 255, 255, 0.85);
+}
+.values .value-n {
+  color: var(--accent-on-dark);
+}
+.values .label-tag,
+.trade-chips .label-tag {
+  inset: 12px 12px auto auto;
+}
+.trade-chips li {
+  min-height: clamp(300px, 28vw, 400px);
+  align-content: end;
+}
+/* the gold line runs along the steps as they scroll by */
+@supports (animation-timeline: view()) {
+  html.motion .process::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--paint);
+    transform-origin: 0 50%;
+    animation: job-line linear both;
+    animation-timeline: view();
+    animation-range: entry 60% cover 55%;
+  }
+  @keyframes job-line {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+@media (max-width: 1000px) {
+  html.motion .process::before {
+    display: none;
+  }
+}

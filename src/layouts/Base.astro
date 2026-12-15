@@ -19,9 +19,6 @@ const pageTitle = title ?? t(lang, `meta.${page}.title`);
 const pageDesc = description ?? t(lang, `meta.${page}.description`);
 const canonical = new URL(pathFor(lang, page, sub), site).href;
 const alternates = LANGS.map((l) => ({ lang: l, href: new URL(pathFor(l, page, sub), site).href }));
-/** WEB-0020: pages with a dark hero get the floating header, like the home page. */
-const overlay =
-  ['home', 'about', 'contractors', 'freelancers', 'contact'].includes(page) || (page === 'projects' && !sub);
 const ogLocale = { en: 'en_GB', nl: 'nl_NL', pl: 'pl_PL' }[lang];
 ---
 
@@ -86,7 +83,7 @@ const ogLocale = { en: 'en_GB', nl: 'nl_NL', pl: 'pl_PL' }[lang];
     <a class="skip" href="#main">
       {t(lang, 'nav.skip')}
     </a>
-    <Header lang={lang} page={page} sub={sub} overlay={overlay} />
+    <Header lang={lang} page={page} sub={sub} overlay />
     <main id="main">
       <slot />
     </main>

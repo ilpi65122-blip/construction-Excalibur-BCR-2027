@@ -9,31 +9,37 @@ const { lang, slug } = Astro.props;
 const s = SHOWCASES.find((x) => x.slug === slug)!;
 ---
 
-<article class="wrap page">
-  <p>
-    <a href={pathFor(lang, 'projects')}>← {t(lang, 'projects.back')}</a>
-  </p>
-  <h1>{s.title[lang]}</h1>
-  <p class="lead">{s.summary[lang]}</p>
-  <p>
-    {t(lang, 'projects.place')}: {s.place} · {t(lang, 'projects.year')}: {s.year}
-    {s.contractorName && (
-      <>
-        {' '}
-        · {t(lang, 'projects.contractor')}: {s.contractorName}
-      </>
-    )}
-  </p>
-  {s.imagePaths.map((src, i) => (
-    <img
-      src={src}
-      alt={`${s.title[lang]} (${i + 1}/${s.imagePaths.length})`}
-      width={s.imageSizes?.[i]?.[0]}
-      height={s.imageSizes?.[i]?.[1]}
-      loading={i === 0 ? 'eager' : 'lazy'}
-      decoding="async"
-    />
-  ))}
+<article class="pg--light">
+  <header class="phead">
+    <div class="wrap">
+      <p>
+        <a href={pathFor(lang, 'projects')}>← {t(lang, 'projects.back')}</a>
+      </p>
+      <h1 class="mega mega--md">{s.title[lang]}</h1>
+      <p class="lead lead--dark">{s.summary[lang]}</p>
+      <p>
+        {t(lang, 'projects.place')}: {s.place} · {t(lang, 'projects.year')}: {s.year}
+        {s.contractorName && (
+          <>
+            {' '}
+            · {t(lang, 'projects.contractor')}: {s.contractorName}
+          </>
+        )}
+      </p>
+    </div>
+  </header>
+  <div class="wrap page">
+    {s.imagePaths.map((src, i) => (
+      <img
+        src={src}
+        alt={`${s.title[lang]} (${i + 1}/${s.imagePaths.length})`}
+        width={s.imageSizes?.[i]?.[0]}
+        height={s.imageSizes?.[i]?.[1]}
+        loading={i === 0 ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    ))}
+  </div>
 </article>
 
 <style>

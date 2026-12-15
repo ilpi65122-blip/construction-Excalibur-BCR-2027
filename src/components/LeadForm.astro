@@ -61,8 +61,9 @@ const id = `form-${kind}`;
     {t(lang, 'form.privacy').split('.')[0]}.{' '}
     <a href={pathFor(lang, 'privacy')}>{t(lang, 'footer.privacy')}</a>
   </p>
-  <button class="btn" type="submit">
+  <button class="pill pill--ink" type="submit">
     {t(lang, 'form.send')}
+    <i aria-hidden="true"></i>
   </button>
   <div class="status" role="status" aria-live="polite"></div>
   <div class="fallback" hidden>
@@ -100,7 +101,10 @@ const id = `form-${kind}`;
     font: 500 1rem/1.4 var(--font);
     padding: 12px 14px;
     border: 2px solid var(--grey-2);
-    border-radius: 4px;
+    border-radius: 12px;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
     background: var(--paper);
     color: var(--ink);
     width: 100%;
@@ -111,6 +115,7 @@ const id = `form-${kind}`;
   input:focus,
   textarea:focus {
     border-color: var(--ink);
+    box-shadow: 0 0 0 4px rgba(212, 166, 70, 0.45);
     outline: none;
   }
   .hp {
@@ -127,6 +132,14 @@ const id = `form-${kind}`;
   }
   button {
     justify-self: start;
+    cursor: pointer;
+  }
+  .pill--ink:hover {
+    background: var(--paint);
+    color: var(--ink);
+  }
+  .pill--ink:hover i {
+    background: var(--ink);
   }
   button[disabled] {
     opacity: 0.6;
@@ -137,9 +150,15 @@ const id = `form-${kind}`;
   }
   .status[data-state='ok'] {
     color: #1f7a3a;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #e6f4ea;
   }
   .status[data-state='error'] {
     color: #b3261e;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #fbeceb;
   }
   .fallback[hidden] {
     display: none;
