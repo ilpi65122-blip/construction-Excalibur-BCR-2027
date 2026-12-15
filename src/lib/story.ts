@@ -14,6 +14,9 @@ export function liftState(p: number, lift: number) {
   return { iLift, hookOffset: -hookAbove - iLift };
 }
 
+/** S1 (WEB-0019): the hook follows scroll, cable length = lerp(short, long, p). */
+export const cableLength = (p: number, short: number, long: number) => lerp(short, long, clamp01(p));
+
 /** S1 swing in radians: sin(t·2)·0.03 (brief), t in seconds. */
 export const swing = (tSec: number) => Math.sin(tSec * 2) * 0.03;
 
@@ -33,7 +36,7 @@ export function frameOpacity(p: number, i: number, n: number): number {
   return clamp01(1 - Math.abs(pos - i));
 }
 
-/** S5: day = round(1 + p·(days − 1)). */
+/** S4 day counter: day = round(1 + p·(days − 1)); with 640 days, round(1 + p·639) runs 001 → 640. */
 export const dayAt = (p: number, days: number) => Math.round(1 + clamp01(p) * (days - 1));
 
 /**
@@ -51,3 +54,9 @@ export function portalCamera(p: number) {
 
 /** S2 full tier: how far the 3D van has driven (world units), the same share of the way as the 2D van. */
 export const vanDrive = (p: number, travel: number) => lerp(-travel / 2, travel / 2, clamp01(p));
+
+/** S4 day counter shown with three digits: 1 → "001". */
+export const dayLabel = (day: number) => String(day).padStart(3, '0');
+
+/** S5 floor picker: level n (1 = lowest) as shown, "07". */
+export const levelLabel = (n: number) => String(n).padStart(2, '0');

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   bandX,
+  cableLength,
+  dayLabel,
+  levelLabel,
   dayAt,
   doorDeg,
   frameOpacity,
@@ -57,5 +60,24 @@ describe('scroll story maths (brief and spec S1–S5)', () => {
     expect(vanDrive(0, 700)).toBe(-350);
     expect(vanDrive(0.5, 700)).toBe(0);
     expect(vanDrive(2, 700)).toBe(350);
+  });
+});
+
+describe('WEB-0019 reference effects', () => {
+  it('cable length = lerp(short, long, p), clamped', () => {
+    expect(cableLength(0, 2, 12)).toBe(2);
+    expect(cableLength(0.5, 2, 12)).toBe(7);
+    expect(cableLength(1, 2, 12)).toBe(12);
+    expect(cableLength(1.4, 2, 12)).toBe(12);
+    expect(cableLength(-1, 2, 12)).toBe(2);
+  });
+  it('day counter runs 001 to 640', () => {
+    expect(dayLabel(dayAt(0, 640))).toBe('001');
+    expect(dayLabel(dayAt(1, 640))).toBe('640');
+    expect(dayLabel(dayAt(0.1, 640))).toBe('065');
+  });
+  it('level labels are two digits', () => {
+    expect(levelLabel(7)).toBe('07');
+    expect(levelLabel(15)).toBe('15');
   });
 });

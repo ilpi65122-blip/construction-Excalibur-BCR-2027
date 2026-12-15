@@ -1,5 +1,6 @@
 ---
-// S1 — the crane lifts the "I" out of the wordmark. Static tier shows the final (lifted) state.
+// S1 — the crane holds the I of our name and lowers it out of the word as you scroll (WEB-0019).
+// The full tier draws this in 3D (src/scripts/intro3d.ts); this SVG is the lite/static version.
 import wordmark from '../../assets/brand/excalibur-bcr-wordmark-colour.svg?raw';
 import { t, type Lang } from '../../lib/i18n';
 interface Props {
@@ -7,44 +8,46 @@ interface Props {
 }
 const { lang } = Astro.props;
 const inner = wordmark.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-// Split the wordmark into letters (ink) and the I (gold) so the I can move.
 const iPath = inner.match(/<path d="[^"]*" fill="#A87B1E"\/>/)![0];
 const letters = inner.replace(iPath, '');
-const I_CX = 528.7; // centre of the I (assets/logo, cap height 83 units)
+const I_CX = 528.7;
 const I_TOP = 48.2;
-const LIFT = 330; // final lift (static tier shows this state)
+const DROP = 230; // how far the I is lowered (the static tier shows this state)
 const JIB_Y = -470;
-const lattice = Array.from({ length: 22 }, (_, i) => i);
+const MAST_X = 70;
+const mast = Array.from({ length: 23 }, (_, i) => i);
+const jib = Array.from({ length: 40 }, (_, i) => i);
 ---
 
-<section id="lift" class="s1" data-story="lift" data-lift={LIFT} aria-labelledby="s1-title">
+<section id="lift" class="s1" data-story="lift" data-drop={DROP} aria-labelledby="s1-title">
   <div class="stage">
     <h1 id="s1-title" class="sr-only">
       Excalibur BCR
     </h1>
     <svg
       class="scene"
-      viewBox="0 -560 1300 760"
+      viewBox="0 -560 1300 900"
       role="img"
-      aria-label="Excalibur BCR: a crane lifts the letter I out of the name."
+      aria-label="Excalibur BCR: a crane lowers the letter I out of the name."
     >
-      <g class="crane" fill="none" stroke="#15171B" stroke-width="5">
-        <!-- mast -->
-        <rect x="1210" y={JIB_Y} width="44" height={199 - JIB_Y} />
-        {lattice.map((i) => (
-          <path d={`M1210 ${JIB_Y + i * 30} L1254 ${JIB_Y + (i + 1) * 30}`} stroke-width="3" />
+      <g class="crane" fill="none" stroke="#C08D24" stroke-width="4">
+        <rect x={MAST_X} y={JIB_Y} width="40" height={340 - JIB_Y} />
+        {mast.map((i) => (
+          <path
+            d={`M${MAST_X} ${JIB_Y + i * 36} L${MAST_X + 40} ${JIB_Y + (i + 1) * 36}`}
+            stroke-width="2.5"
+          />
         ))}
-        <!-- jib and counter-jib -->
-        <rect x="120" y={JIB_Y} width="1170" height="26" />
-        {Array.from({ length: 39 }, (_, i) => (
-          <path d={`M${120 + i * 30} ${JIB_Y + 26} L${135 + i * 30} ${JIB_Y}`} stroke-width="3" />
+        <rect x={MAST_X - 140} y={JIB_Y} width="1270" height="26" />
+        {jib.map((i) => (
+          <path
+            d={`M${MAST_X - 140 + i * 32} ${JIB_Y + 26} L${MAST_X - 124 + i * 32} ${JIB_Y}`}
+            stroke-width="2.5"
+          />
         ))}
-        <path d={`M1232 ${JIB_Y} L1232 ${JIB_Y - 70} L180 ${JIB_Y}`} stroke-width="3" />
-        <path d={`M1232 ${JIB_Y - 70} L1290 ${JIB_Y}`} stroke-width="3" />
-        <rect x="1240" y={JIB_Y + 26} width="50" height="40" fill="#15171B" />
-        <rect x="1166" y={JIB_Y + 26} width="44" height="40" fill="#15171B" />
-        <!-- trolley -->
-        <rect x={I_CX - 22} y={JIB_Y + 26} width="44" height="14" fill="#15171B" />
+        <rect x={MAST_X - 130} y={JIB_Y + 26} width="80" height="44" fill="#9c9a95" stroke="none" />
+        <rect x={MAST_X + 40} y={JIB_Y + 26} width="44" height="40" fill="#C08D24" stroke="none" />
+        <rect x={I_CX - 22} y={JIB_Y + 26} width="44" height="14" fill="#2a2d33" stroke="none" />
       </g>
       <g class="letters" set:html={letters} />
       <g class="swing" data-pivot-x={I_CX} data-pivot-y={JIB_Y + 40}>
@@ -53,19 +56,26 @@ const lattice = Array.from({ length: 22 }, (_, i) => i);
           x1={I_CX}
           x2={I_CX}
           y1={JIB_Y + 40}
-          y2={I_TOP - 26 - LIFT}
-          stroke="#15171B"
+          y2={I_TOP - 46 + DROP}
+          stroke="#2a2d33"
           stroke-width="3"
-          data-y2={I_TOP - 26}
+          data-y2={I_TOP - 46}
         ></line>
-        <g class="hook" fill="#15171B" transform={`translate(0 ${-LIFT})`}>
-          <rect x={I_CX - 14} y={I_TOP - 30} width="28" height="12" rx="2"></rect>
-          <path d={`M${I_CX - 3} ${I_TOP - 18} h6 v8 a9 9 0 1 1 -14 7 h5 a4.5 4.5 0 1 0 3 -4 z`}></path>
+        <g class="load" transform={`translate(0 ${DROP})`}>
+          <rect x={I_CX - 12} y={I_TOP - 60} width="24" height="26" rx="4" fill="#C08D24"></rect>
+          <path
+            d={`M${I_CX} ${I_TOP - 34} L${I_CX - 22} ${I_TOP} M${I_CX} ${I_TOP - 34} L${I_CX + 22} ${I_TOP}`}
+            stroke="#2a2d33"
+            stroke-width="2"
+          ></path>
+          <g class="i-object" set:html={iPath} />
         </g>
-        <g class="i-object" transform={`translate(0 ${-LIFT})`} set:html={iPath} />
       </g>
     </svg>
-    <p class="line">{t(lang, 'home.hero.line')}</p>
+    <div class="s1-foot">
+      <p class="line">{t(lang, 'home.hero.line')}</p>
+      <p class="sub">{t(lang, 'home.hero.sub')}</p>
+    </div>
     <p class="scroll" aria-hidden="true">
       {t(lang, 'home.hero.scroll')} ↓
     </p>
@@ -73,38 +83,58 @@ const lattice = Array.from({ length: 22 }, (_, i) => i);
 </section>
 
 <style>
-  .s1 {
-    background: var(--paper);
-  }
   .stage {
-    min-height: calc(100svh - 68px);
+    min-height: 100svh;
     display: grid;
     align-content: center;
     justify-items: center;
-    padding: 24px var(--pad) 40px;
+    padding: 90px var(--pad) 40px;
     gap: 18px;
+    position: relative;
   }
   .scene {
-    width: min(1100px, 100%);
-    max-height: 62svh;
+    width: min(1180px, 100%);
+    max-height: 70svh;
     height: auto;
     overflow: visible;
   }
+  .s1-foot {
+    position: absolute;
+    right: var(--pad);
+    bottom: 36px;
+    max-width: 30ch;
+    text-align: right;
+  }
   .line {
-    font-weight: 900;
-    font-size: clamp(1.3rem, 3.2vw, 2.4rem);
-    text-align: center;
-    max-width: 24ch;
+    font: 800 clamp(1rem, 1.5vw, 1.25rem) / 1.2 var(--font);
+    margin: 0 0 6px;
+  }
+  .sub {
+    font-size: 0.85rem;
+    color: var(--grey-6);
     margin: 0;
-    line-height: 1.15;
   }
   .scroll {
-    font-weight: 700;
+    position: absolute;
+    left: var(--pad);
+    bottom: 36px;
+    font: 700 0.75rem/1 var(--font);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: var(--grey-6);
-    font-size: 0.9rem;
     margin: 0;
   }
   :global([data-tier='static']) .scroll {
     display: none;
+  }
+  :global(.intro[data-ready]) .scene {
+    visibility: hidden;
+  }
+  @media (max-width: 700px) {
+    .s1-foot {
+      position: static;
+      text-align: center;
+      margin-inline: auto;
+    }
   }
 </style>

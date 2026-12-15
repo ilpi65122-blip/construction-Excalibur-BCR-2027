@@ -1,127 +1,180 @@
-import { bandX, dayAt, doorDeg, frameOpacity, liftState, portalCamera, swing, wheelDeg } from '../lib/story';
+import {
+  bandX,
+  cableLength,
+  dayAt,
+  dayLabel,
+  doorDeg,
+  frameOpacity,
+  portalCamera,
+  span,
+  swing,
+  wheelDeg,
+} from '../lib/story';
 
 type Tier = 'full' | 'lite' | 'static';
+type ST = typeof import('gsap/ScrollTrigger').ScrollTrigger;
 
-/** Home page scroll story. Static tier: nothing runs, every section shows its final state (R-T1, R-T2). */
+/** Home page scroll story (WEB-0019). Static tier: nothing runs, every section shows its final state (R-T1, R-T2). */
 export async function initHome(): Promise<void> {
   const tier = (document.documentElement.dataset.tier ?? 'static') as Tier;
-  initBeforeAfter(); // the drag slider works in lite and full
-  initFloors();
-  if (tier === 'static') return;
+  initBeforeAfter(); // the drag slider works in every tier
+  initFloors(tier);
+  if (tier === 'static') return loaderDone();
 
   const { gsap } = await import('gsap');
   const { ScrollTrigger } = await import('gsap/ScrollTrigger');
   gsap.registerPlugin(ScrollTrigger);
   // Edge case: a landscape phone has too little height for pinning, so sections just scroll.
   const pinOk = !window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
-  lift(ScrollTrigger, pinOk, tier);
-  services(ScrollTrigger, pinOk);
+  lift(ScrollTrigger, pinOk);
+  road(ScrollTrigger, pinOk);
   portal(ScrollTrigger, pinOk);
-  build(ScrollTrigger, pinOk);
-  counter(ScrollTrigger);
+  street(ScrollTrigger, pinOk);
+  inside(ScrollTrigger, pinOk);
   model(gsap);
 
   if (tier === 'full') {
-    // WEB-0008: the 3D crane and van load after first paint, only in the full tier (R-P1).
-    const el = document.querySelector<HTMLElement>('[data-story="lift"]');
+    // The 3D intro loads after first paint (R-P1); the loader counts while it does.
+    const intro = document.querySelector<HTMLElement>('[data-story="intro"]');
+    const s1 = document.querySelector<HTMLElement>('[data-story="lift"]');
     const s2 = document.querySelector<HTMLElement>('[data-story="services"]');
     const s3 = document.querySelector<HTMLElement>('[data-story="portal"]');
-    const idle = (fn: () => void) =>
-      'requestIdleCallback' in window ? window.requestIdleCallback(fn) : setTimeout(fn, 200);
-    if (el) idle(() => void import('./scene3d').then((m) => m.mount3d(el)).catch(() => {}));
-    // WEB-0010: the 3D van (S2) and the door fly-through (S3), one canvas between them.
-    if (s2 && s3) idle(() => void import('./van3d').then((m) => m.mountVan(s2, s3)).catch(() => {}));
+    if (intro && s1 && s2 && s3) {
+      const counting = countLoader();
+      import('./intro3d')
+        .then((m) => m.mountIntro(intro, s1, s2, s3))
+        .catch(() => false)
+        .finally(() => counting.finish());
+      return;
+    }
   }
+  loaderDone();
 }
 
-type ST = typeof import('gsap/ScrollTrigger').ScrollTrigger;
+/* ---------- loader ---------- */
 
-function lift(ScrollTrigger: ST, pin: boolean, tier: Tier) {
+function loaderDone() {
+  const l = document.querySelector<HTMLElement>('[data-loader]');
+  if (!l) return;
+  l.classList.add('done');
+  setTimeout(() => l.remove(), 700);
+}
+
+/** Counts 0 → 90 while the 3D scene loads, then runs to 100 and lifts (never longer than 6 s). */
+function countLoader() {
+  const num = document.querySelector<HTMLElement>('[data-loader-num]');
+  let shown = 0;
+  let target = 90;
+  let done = false;
+  const tick = () => {
+    shown += Math.max(1, (target - shown) * 0.08);
+    if (shown > target) shown = target;
+    if (num) num.textContent = String(Math.floor(shown));
+    if (done && shown >= 100) return loaderDone();
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  const finish = () => {
+    done = true;
+    target = 100;
+  };
+  setTimeout(finish, 6000);
+  return { finish };
+}
+
+/* ---------- S1 crane (SVG, lite) ---------- */
+
+function lift(ScrollTrigger: ST, pin: boolean) {
   const sec = document.querySelector<HTMLElement>('[data-story="lift"]');
   if (!sec) return;
-  const LIFT = Number(sec.dataset.lift);
-  const hook = sec.querySelector<SVGGElement>('.hook')!;
-  const iObj = sec.querySelector<SVGGElement>('.i-object')!;
+  const DROP = Number(sec.dataset.drop);
+  const load = sec.querySelector<SVGGElement>('.load')!;
   const cable = sec.querySelector<SVGLineElement>('.cable')!;
   const swingG = sec.querySelector<SVGGElement>('.swing')!;
   const y2 = Number(cable.dataset.y2);
-  const px = swingG.dataset.pivotX;
-  const py = swingG.dataset.pivotY;
   const apply = (p: number) => {
-    const s = liftState(p, LIFT);
-    iObj.setAttribute('transform', `translate(0 ${-s.iLift})`);
-    hook.setAttribute('transform', `translate(0 ${s.hookOffset})`);
-    cable.setAttribute('y2', String(y2 + s.hookOffset));
+    // the hook follows scroll: cable length = lerp(short, long, p)
+    const d = cableLength(p, 0, DROP);
+    load.setAttribute('transform', `translate(0 ${d})`);
+    cable.setAttribute('y2', String(y2 + d));
     sec.dataset.progress = String(p);
-    sec.dispatchEvent(new CustomEvent('story:progress', { detail: p }));
   };
   apply(0);
   ScrollTrigger.create({
     trigger: sec,
     start: 'top top',
-    end: pin ? '+=200%' : 'bottom top',
+    end: pin ? '+=150%' : 'bottom top',
     pin: pin ? sec.querySelector('.stage') : false,
+    pinSpacing: true,
     scrub: true,
     onUpdate: (st) => apply(st.progress),
   });
-  let raf = 0;
+  const px = swingG.dataset.pivotX;
+  const py = swingG.dataset.pivotY;
   const tick = (ms: number) => {
     if (!document.hidden)
       swingG.setAttribute('transform', `rotate(${(swing(ms / 1000) * 180) / Math.PI} ${px} ${py})`);
-    raf = requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
   };
-  if (tier !== 'static') raf = requestAnimationFrame(tick);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cancelAnimationFrame(raf);
-    else raf = requestAnimationFrame(tick);
-  });
+  requestAnimationFrame(tick);
 }
 
-function services(ScrollTrigger: ST, pin: boolean) {
+/* ---------- S2 the road ---------- */
+
+function road(ScrollTrigger: ST, pin: boolean) {
   const sec = document.querySelector<HTMLElement>('[data-story="services"]');
   if (!sec) return;
-  const band = sec.querySelector<HTMLElement>('.band')!;
-  const van = sec.querySelector<SVGSVGElement>('.van')!;
+  const track = sec.querySelector<HTMLElement>('.track')!;
+  const truck = sec.querySelector<SVGSVGElement>('.truck')!;
   const wheels = [...sec.querySelectorAll<SVGGElement>('.wheel')];
+  const rolls = [...sec.querySelectorAll<HTMLElement>('[data-roll]')];
+  rolls.forEach((r) => (r.textContent = '0'));
   ScrollTrigger.create({
     trigger: sec,
     start: 'top top',
-    end: pin ? '+=200%' : 'bottom top',
+    end: () => `+=${Math.max(window.innerHeight * 2, track.scrollWidth - window.innerWidth)}`,
     pin,
     scrub: true,
+    invalidateOnRefresh: true,
     onUpdate: (st) => {
-      sec.dataset.progress = String(st.progress);
-      sec.dispatchEvent(new CustomEvent('story:progress', { detail: st.progress }));
-      const x = bandX(st.progress, band.scrollWidth, window.innerWidth);
-      band.style.transform = `translateX(${x}px)`;
-      const drive = st.progress * window.innerWidth * 0.5;
-      van.style.transform = `translateX(${drive - window.innerWidth * 0.12}px)`;
-      const deg = wheelDeg(drive, 52 * (van.getBoundingClientRect().width / 900));
-      wheels.forEach((w) => w.style.setProperty('transform', `rotate(${deg}deg)`));
+      const p = st.progress;
+      sec.dataset.progress = String(p);
+      // the page becomes the road: translateX = −p·(track width − 100vw)
+      track.style.transform = `translateX(${bandX(p, track.scrollWidth, window.innerWidth)}px)`;
+      // lite truck: drives across; wheels turn by distance ÷ radius
+      const drive = p * window.innerWidth * 0.5;
+      truck.style.transform = `translateX(${drive - window.innerWidth * 0.12}px)`;
+      const scale = truck.getBoundingClientRect().width / 1000;
+      const deg = wheelDeg(drive, 26 * scale);
+      wheels.forEach((w) => (w.style.transform = `rotate(${deg}deg)`));
+      const on = span(p, 0.62, 0.8);
+      rolls.forEach((r) => (r.textContent = String(Math.round(Number(r.dataset.roll) * on))));
     },
   });
 }
+
+/* ---------- S3 into the truck ---------- */
 
 function portal(ScrollTrigger: ST, pin: boolean) {
   const sec = document.querySelector<HTMLElement>('[data-story="portal"]');
   if (!sec) return;
   const [l, r] = sec.querySelectorAll<HTMLElement>('.door');
   const text = sec.querySelector<HTMLElement>('.s3-text')!;
+  const intro = sec.closest<HTMLElement>('.intro');
   ScrollTrigger.create({
     trigger: sec,
     start: 'top top',
-    end: pin ? '+=120%' : 'bottom top',
+    end: pin ? '+=150%' : 'bottom top',
     pin,
     scrub: true,
     onUpdate: (st) => {
-      sec.dataset.progress = String(st.progress);
-      sec.dispatchEvent(new CustomEvent('story:progress', { detail: st.progress }));
-      const d = doorDeg(st.progress);
+      const p = st.progress;
+      sec.dataset.progress = String(p);
+      const d = doorDeg(p);
       l.style.transform = `perspective(900px) rotateY(${-d}deg)`;
       r.style.transform = `perspective(900px) rotateY(${d}deg)`;
-      // With the 3D van (WEB-0010) the text comes up as the screen goes dark; 2D: after the doors open.
-      const fade =
-        sec.dataset.webgl === 'on' ? portalCamera(st.progress).dark : Math.max(0, (st.progress - 0.5) / 0.3);
+      // 3D: the text comes up as the screen goes dark inside the box; 2D: after the doors open.
+      const fade = intro?.dataset.ready ? portalCamera(p).dark : Math.max(0, (p - 0.5) / 0.3);
       l.style.opacity = r.style.opacity = String(1 - Math.min(1, fade));
       text.style.opacity = String(Math.min(1, fade));
     },
@@ -129,15 +182,52 @@ function portal(ScrollTrigger: ST, pin: boolean) {
   text.style.opacity = '0';
 }
 
-function build(ScrollTrigger: ST, pin: boolean) {
+/* ---------- S4 street time-lapse + day counter ---------- */
+
+function street(ScrollTrigger: ST, pin: boolean) {
   const sec = document.querySelector<HTMLElement>('[data-story="build"]');
+  if (!sec) return;
+  const stage = sec.querySelector<HTMLElement>('.s4-stage')!;
+  const box = sec.querySelector<HTMLElement>('[data-frames]')!;
+  const frames = [...sec.querySelectorAll<HTMLElement>('.frame')];
+  const days = Number(sec.dataset.days);
+  const num = sec.querySelector<HTMLElement>('[data-counter]')!;
+  const phases = [...sec.querySelectorAll<HTMLElement>('.phases li')];
+  const apply = (p: number) => {
+    // a thin slit of light opens onto the street (we are leaving the dark box)
+    const slit = span(p, 0, 0.12);
+    const side = (1 - slit) * 49.7;
+    box.style.clipPath = `inset(${(1 - slit) * 12}% ${side}% ${(1 - slit) * 12}% ${side}%)`;
+    const q = span(p, 0.12, 0.95);
+    frames.forEach((f, i) => (f.style.opacity = String(frameOpacity(q, i, frames.length))));
+    // day = round(1 + p·639): 001 → 640; the 4 phases tick at fixed days
+    const day = dayAt(q, days);
+    num.textContent = dayLabel(day);
+    phases.forEach((li) => li.classList.toggle('done', day >= Number(li.dataset.day)));
+    stage.style.setProperty('--copy', String(span(p, 0.1, 0.2)));
+  };
+  apply(0);
+  ScrollTrigger.create({
+    trigger: sec,
+    start: 'top top',
+    end: pin ? '+=320%' : 'bottom top',
+    pin,
+    scrub: true,
+    onUpdate: (st) => apply(st.progress),
+  });
+}
+
+/* ---------- S6 inside the floor ---------- */
+
+function inside(ScrollTrigger: ST, pin: boolean) {
+  const sec = document.querySelector<HTMLElement>('[data-story="inside"]');
   if (!sec) return;
   const frames = [...sec.querySelectorAll<HTMLElement>('.frame')];
   const steps = [...sec.querySelectorAll<HTMLElement>('.steps li')];
   ScrollTrigger.create({
     trigger: sec,
-    start: 'top top+=68',
-    end: pin ? '+=200%' : 'bottom top',
+    start: 'top top',
+    end: pin ? '+=250%' : 'bottom top',
     pin,
     scrub: true,
     onUpdate: (st) => {
@@ -145,27 +235,6 @@ function build(ScrollTrigger: ST, pin: boolean) {
       const now = Math.round(st.progress * (frames.length - 1));
       steps.forEach((li, i) => li.classList.toggle('on', i === now));
     },
-  });
-}
-
-function counter(ScrollTrigger: ST) {
-  const sec = document.querySelector<HTMLElement>('[data-story="numbers"]');
-  if (!sec) return;
-  const days = Number(sec.dataset.days);
-  const num = sec.querySelector<HTMLElement>('[data-counter]')!;
-  const phases = [...sec.querySelectorAll<HTMLElement>('.phases li')];
-  const apply = (p: number) => {
-    const day = dayAt(p, days);
-    num.textContent = String(day);
-    phases.forEach((li) => li.classList.toggle('done', day >= Number(li.dataset.day)));
-  };
-  apply(0);
-  ScrollTrigger.create({
-    trigger: sec,
-    start: 'top 70%',
-    end: 'bottom 40%',
-    scrub: true,
-    onUpdate: (st) => apply(st.progress),
   });
 }
 
@@ -177,15 +246,51 @@ function model(gsap: typeof import('gsap').gsap) {
     stagger: 0.2,
     scrollTrigger: { trigger: '[data-story="model"]', start: 'top 70%' },
   });
+  gsap.from('[data-story="model"] .s8-truck', {
+    xPercent: -60,
+    opacity: 0,
+    scrollTrigger: { trigger: '[data-story="model"]', start: 'top 80%', end: 'top 20%', scrub: true },
+  });
 }
 
-function initFloors() {
+/* ---------- S5 floor picker: hover glows "Level 07", click steps inside ---------- */
+
+function initFloors(tier: Tier) {
   const name = document.querySelector<HTMLElement>('[data-floor-name]');
+  const enter = document.querySelector<HTMLAnchorElement>('[data-floor-enter]');
+  const kicker = document.querySelector<HTMLElement>('[data-inside-kicker]');
+  const stage = document.querySelector<HTMLElement>('[data-zoom]');
+  let level = '07';
+  const pick = (a: HTMLAnchorElement) => {
+    level = a.dataset.level ?? level;
+    if (name) name.textContent = a.dataset.floor ?? '';
+    if (enter?.dataset.template) enter.firstChild!.textContent = enter.dataset.template.replace('{n}', level);
+    if (kicker?.dataset.template) kicker.textContent = kicker.dataset.template.replace('{n}', level);
+  };
+  const go = (e: Event, a?: HTMLAnchorElement) => {
+    if (a) pick(a);
+    if (tier === 'static' || !stage) return; // plain anchor jump
+    e.preventDefault();
+    const target = document.getElementById('inside');
+    const strip =
+      a?.parentElement ?? stage.querySelector<HTMLElement>(`[data-level="${level}"]`)?.parentElement;
+    if (strip) {
+      const r = strip.getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      stage.style.transformOrigin = `${r.left + r.width / 2 - s.left}px ${r.top + r.height / 2 - s.top}px`;
+    }
+    stage.classList.add('zoom');
+    setTimeout(() => {
+      target?.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
+      stage.classList.remove('zoom');
+    }, 750);
+  };
   document.querySelectorAll<HTMLAnchorElement>('[data-floor]').forEach((a) => {
-    const show = () => name && (name.textContent = a.dataset.floor ?? '');
-    a.addEventListener('mouseenter', show);
-    a.addEventListener('focus', show);
+    a.addEventListener('mouseenter', () => pick(a));
+    a.addEventListener('focus', () => pick(a));
+    a.addEventListener('click', (e) => go(e, a));
   });
+  enter?.addEventListener('click', (e) => go(e));
 }
 
 function initBeforeAfter() {

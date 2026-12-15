@@ -1,11 +1,11 @@
 {
-  "_note": "S5 day counter. Not in the CRM data model or the showcase feed yet, so entered by hand (spec Data). PLACEHOLDER until a real project is entered.",
+  "_note": "S4 street time-lapse day counter (WEB-0019, Geo 15 Dec 2026: day = round(1 + p x 639), 001 to 640, 4 phases ticked at fixed days). Example tower, not a real Excalibur project yet, so PLACEHOLDER until a real project is entered.",
   "placeholder": true,
-  "durationDays": 214,
+  "durationDays": 640,
   "phases": [
     { "key": "home.numbers.phase1", "day": 1 },
-    { "key": "home.numbers.phase2", "day": 48 },
-    { "key": "home.numbers.phase3", "day": 121 },
-    { "key": "home.numbers.phase4", "day": 214 }
+    { "key": "home.numbers.phase2", "day": 210 },
+    { "key": "home.numbers.phase3", "day": 420 },
+    { "key": "home.numbers.phase4", "day": 640 }
   ]
 }

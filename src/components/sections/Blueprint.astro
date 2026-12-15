@@ -1,0 +1,123 @@
+---
+/**
+ * WEB-0019: technical line drawings in the style of the reference video's blueprint panels.
+ * Lines use currentColor (gold on dark, ink on gold); our own drawings of our own trades.
+ */
+interface Props {
+  kind: 'wall' | 'drywall' | 'ceilings' | 'insulation' | 'finishing';
+}
+const { kind } = Astro.props;
+const studs = [0, 1, 2, 3, 4, 5];
+---
+
+<svg class={`bp bp--${kind}`} viewBox="0 0 420 260" aria-hidden="true" fill="none" stroke="currentColor">
+  {kind === 'wall' && (
+    <g stroke-width="1.6">
+      {/* plan section of a metal stud wall: board both sides, C-studs at 600 mm, wool between */}
+      <rect x="20" y="96" width="380" height="8" />
+      <rect x="20" y="156" width="380" height="8" />
+      {studs.map((i) => (
+        <path
+          d={`M${40 + i * 68} 104 v52 M${40 + i * 68} 104 h14 M${40 + i * 68} 156 h14`}
+          stroke-width="2.4"
+        />
+      ))}
+      {studs.slice(0, 5).map((i) => (
+        <path
+          d={`M${58 + i * 68} 112 q8 8 16 0 q8 -8 16 0 q8 8 16 0 q8 -8 16 0 M${58 + i * 68} 130 q8 8 16 0 q8 -8 16 0 q8 8 16 0 q8 -8 16 0 M${58 + i * 68} 148 q8 8 16 0 q8 -8 16 0 q8 8 16 0 q8 -8 16 0`}
+          stroke-width="1"
+          opacity="0.6"
+        />
+      ))}
+      <path d="M40 70 v18 M108 70 v18 M40 79 h68" stroke-width="1" />
+      <text x="74" y="64" font-size="12" fill="currentColor" stroke="none" text-anchor="middle">
+        600
+      </text>
+      <path d="M410 96 h-4 M410 164 h-4 M408 96 v68" stroke-width="1" />
+      <text x="398" y="134" font-size="12" fill="currentColor" stroke="none" text-anchor="end">
+        100
+      </text>
+      <path d="M20 200 H400" stroke-width="1" stroke-dasharray="4 4" opacity="0.5" />
+      <text x="20" y="226" font-size="12" fill="currentColor" stroke="none" opacity="0.8">
+        CW 75 · 2 × 12.5 · MW 60
+      </text>
+    </g>
+  )}
+  {kind === 'drywall' && (
+    <g stroke-width="1.6">
+      <path d="M30 230 H390 M30 30 H390" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <path d={`M${50 + i * 50} 30 V230`} stroke-width={i % 2 ? 1 : 2.4} />
+      ))}
+      <rect x="50" y="30" width="150" height="200" opacity="0.35" />
+      <path d="M70 60 l20 0 M70 110 l20 0 M70 160 l20 0 M70 210 l20 0" stroke-width="3" />
+      <path d="M30 245 h50 M30 240 v10 M80 240 v10" stroke-width="1" />
+      <text x="90" y="250" font-size="12" fill="currentColor" stroke="none">
+        600
+      </text>
+    </g>
+  )}
+  {kind === 'ceilings' && (
+    <g stroke-width="1.6">
+      <path d="M20 40 H400" stroke-width="3" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <path d={`M${50 + i * 64} 40 V120`} stroke-width="1" stroke-dasharray="3 3" />
+      ))}
+      <path d="M30 120 H390" stroke-width="2.4" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <rect x={30 + i * 51.5} y="130" width="48" height="10" />
+      ))}
+      <path d="M30 170 H390" stroke-width="1" opacity="0.5" />
+      <path d="M400 40 v80 M395 40 h10 M395 120 h10" stroke-width="1" />
+      <text x="392" y="86" font-size="12" fill="currentColor" stroke="none" text-anchor="end">
+        plenum
+      </text>
+      <text x="30" y="200" font-size="12" fill="currentColor" stroke="none" opacity="0.8">
+        600 × 600 · T24
+      </text>
+    </g>
+  )}
+  {kind === 'insulation' && (
+    <g stroke-width="1.6">
+      <rect x="40" y="40" width="40" height="180" />
+      <rect x="200" y="40" width="20" height="180" />
+      <path
+        d="M80 60 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20 M140 60 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20 q20 10 0 20"
+        stroke-width="1.2"
+      />
+      <path d="M250 70 h120 M250 70 l14 -8 M250 70 l14 8" stroke-width="1.2" />
+      <path d="M370 130 h-120 M370 130 l-14 -8 M370 130 l-14 8" stroke-width="1.2" opacity="0.6" />
+      <text x="250" y="100" font-size="12" fill="currentColor" stroke="none">
+        Rc ≥ 4.7
+      </text>
+      <text x="250" y="160" font-size="12" fill="currentColor" stroke="none">
+        Rw 52 dB
+      </text>
+    </g>
+  )}
+  {kind === 'finishing' && (
+    <g stroke-width="1.6">
+      <path d="M30 200 H390" />
+      <path d="M30 200 V60 H200 V200" opacity="0.4" />
+      <path d="M200 60 H390 V200" opacity="0.4" />
+      <path d="M196 60 V200 M204 60 V200" stroke-width="1" stroke-dasharray="2 3" />
+      <path d="M230 120 l90 -40 l18 10 l-90 40 z" />
+      <path d="M320 80 l30 -14" stroke-width="3" />
+      <text x="30" y="230" font-size="12" fill="currentColor" stroke="none" opacity="0.8">
+        Q3 · tape · fill · sand
+      </text>
+    </g>
+  )}
+</svg>
+
+<style>
+  .bp {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .bp text {
+    font-family: var(--font);
+    letter-spacing: 0.04em;
+  }
+</style>

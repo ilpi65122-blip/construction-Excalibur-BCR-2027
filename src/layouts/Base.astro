@@ -81,7 +81,7 @@ const ogLocale = { en: 'en_GB', nl: 'nl_NL', pl: 'pl_PL' }[lang];
     <a class="skip" href="#main">
       {t(lang, 'nav.skip')}
     </a>
-    <Header lang={lang} page={page} sub={sub} />
+    <Header lang={lang} page={page} sub={sub} overlay={page === 'home'} />
     <main id="main">
       <slot />
     </main>
