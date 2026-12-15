@@ -1,6 +1,7 @@
 # Changelog — 01 Website + hub
 
 ## Unreleased
+- Public preview copy for GitHub Pages (`npm run build:pages`, sub-path `/excalibur-bcr-preview/`, noindex) (WEB-0022).
 - One visual style for every page: dark glass header, brass gold, one headline type, quiet image labels, film grain, and an evening photo behind each closing section (WEB-0022).
 - New phone menu, footer, 404 page and form feedback, photo cards on About and Freelancers, one header on every page; titles and layouts checked at phone, tablet and desktop widths (WEB-0022).
 - Photo-real home page: the hero tower finishes floor by floor as you scroll, a real-looking truck, a drive out of the trailer, a room behind every floor, and an own photo in every section and on every page; the WebGL scenes are gone (WEB-0022).
