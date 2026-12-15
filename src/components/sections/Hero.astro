@@ -1,140 +1,360 @@
 ---
-// S1 — the crane holds the I of our name and lowers it out of the word as you scroll (WEB-0019).
-// The full tier draws this in 3D (src/scripts/intro3d.ts); this SVG is the lite/static version.
-import wordmark from '../../assets/brand/excalibur-bcr-wordmark-colour.svg?raw';
-import { t, type Lang } from '../../lib/i18n';
+/**
+ * S1 hero (WEB-0022): one photo-real dusk scene in layers. The crane lowers the gold I into our name;
+ * scrolling finishes the tower floor by floor. Plain HTML and images, so every tier reads the same:
+ * static shows the finished tower, the moving tiers animate it (src/scripts/hero.ts).
+ */
+import wordmark from '../../assets/brand/excalibur-bcr-wordmark-colour-on-dark.svg?raw';
+import { pathFor, t, type Lang } from '../../lib/i18n';
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+const _ = (k: string, v?: Record<string, string | number>) => t(lang, k, v);
+const ILL = '/assets/illustrations';
 const inner = wordmark.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-const iPath = inner.match(/<path d="[^"]*" fill="#A87B1E"\/>/)![0];
-const letters = inner.replace(iPath, '');
 const I_CX = 528.7;
 const I_TOP = 48.2;
-const DROP = 230; // how far the I is lowered (the static tier shows this state)
-const JIB_Y = -470;
-const MAST_X = 70;
-const mast = Array.from({ length: 23 }, (_, i) => i);
-const jib = Array.from({ length: 40 }, (_, i) => i);
+/** The I is the one path of the word that starts in its column and is drawn in gold. */
+const iPath = inner.match(/<path d="[^"]*" fill="#D4A646"\s*\/>/i)![0];
+const letters = inner.replace(iPath, '');
 ---
 
-<section id="lift" class="s1" data-story="lift" data-drop={DROP} aria-labelledby="s1-title">
-  <div class="stage">
+<section id="lift" class="s1" data-story="lift" aria-labelledby="s1-title">
+  <div class="stage" data-hero>
     <h1 id="s1-title" class="sr-only">
       Excalibur BCR
     </h1>
-    <svg
-      class="scene"
-      viewBox="0 -560 1300 900"
-      role="img"
-      aria-label="Excalibur BCR: a crane lowers the letter I out of the name."
-    >
-      <g class="crane" fill="none" stroke="#C08D24" stroke-width="4">
-        <rect x={MAST_X} y={JIB_Y} width="40" height={340 - JIB_Y} />
-        {mast.map((i) => (
+
+    <div class="layer sky" data-depth="6" aria-hidden="true">
+      <img src={`${ILL}/hero-sky.webp`} alt="" width="2400" height="1357" fetchpriority="high" />
+    </div>
+    <div class="layer sun" aria-hidden="true"></div>
+
+    <div class="layer word" data-depth="14" aria-hidden="true">
+      <svg viewBox="0 0 1178 199">
+        <g class="letters" set:html={letters} />
+        <g class="hang" data-hang>
           <path
-            d={`M${MAST_X} ${JIB_Y + i * 36} L${MAST_X + 40} ${JIB_Y + (i + 1) * 36}`}
-            stroke-width="2.5"
-          />
-        ))}
-        <rect x={MAST_X - 140} y={JIB_Y} width="1270" height="26" />
-        {jib.map((i) => (
-          <path
-            d={`M${MAST_X - 140 + i * 32} ${JIB_Y + 26} L${MAST_X - 124 + i * 32} ${JIB_Y}`}
-            stroke-width="2.5"
-          />
-        ))}
-        <rect x={MAST_X - 130} y={JIB_Y + 26} width="80" height="44" fill="#9c9a95" stroke="none" />
-        <rect x={MAST_X + 40} y={JIB_Y + 26} width="44" height="40" fill="#C08D24" stroke="none" />
-        <rect x={I_CX - 22} y={JIB_Y + 26} width="44" height="14" fill="#2a2d33" stroke="none" />
-      </g>
-      <g class="letters" set:html={letters} />
-      <g class="swing" data-pivot-x={I_CX} data-pivot-y={JIB_Y + 40}>
-        <line
-          class="cable"
-          x1={I_CX}
-          x2={I_CX}
-          y1={JIB_Y + 40}
-          y2={I_TOP - 46 + DROP}
-          stroke="#2a2d33"
-          stroke-width="3"
-          data-y2={I_TOP - 46}
-        ></line>
-        <g class="load" transform={`translate(0 ${DROP})`}>
-          <rect x={I_CX - 12} y={I_TOP - 60} width="24" height="26" rx="4" fill="#C08D24"></rect>
-          <path
-            d={`M${I_CX} ${I_TOP - 34} L${I_CX - 22} ${I_TOP} M${I_CX} ${I_TOP - 34} L${I_CX + 22} ${I_TOP}`}
-            stroke="#2a2d33"
-            stroke-width="2"
+            class="cable"
+            d={`M${I_CX} -900 V${I_TOP - 46} M${I_CX} ${I_TOP - 46} L${I_CX - 22} ${I_TOP} M${I_CX} ${I_TOP - 46} L${I_CX + 22} ${I_TOP}`}
           ></path>
-          <g class="i-object" set:html={iPath} />
+          <rect class="hook" x={I_CX - 9} y={I_TOP - 62} width="18" height="22" rx="4"></rect>
+          <g set:html={iPath} />
         </g>
-      </g>
-    </svg>
-    <div class="s1-foot">
-      <p class="line">{t(lang, 'home.hero.line')}</p>
-      <p class="sub">{t(lang, 'home.hero.sub')}</p>
+      </svg>
+    </div>
+
+    <div class="layer haze" aria-hidden="true"></div>
+
+    <div class="layer tower" data-depth="26" aria-hidden="true">
+      <div class="tower-in" data-tower>
+        <img class="raw" src={`${ILL}/hero-tower-raw.webp`} alt="" width="1100" height="1656" />
+        <img class="done" src={`${ILL}/hero-tower-done.webp`} alt="" width="1100" height="1656" />
+        <span class="scan" data-scan data-label={_('home.floors.level', { n: '{n}' })}></span>
+      </div>
+    </div>
+
+    <canvas class="layer dust" data-dust aria-hidden="true"></canvas>
+
+    <div class="layer lead" data-depth="46" aria-hidden="true">
+      <img src={`${ILL}/hero-lead.webp`} alt="" width="2400" height="869" />
+    </div>
+    <div class="layer shade" aria-hidden="true"></div>
+
+    <div class="copy">
+      <p class="line">{_('home.hero.line')}</p>
+      <p class="sub">{_('home.hero.sub')}</p>
+      <p class="cta">
+        <a class="pill" href={pathFor(lang, 'contact')}>
+          {_('cta.quote')}
+          <i aria-hidden="true"></i>
+        </a>
+        <a class="btn btn--glass" href="#floors">
+          {_('home.floors.title')}
+        </a>
+      </p>
     </div>
     <p class="scroll" aria-hidden="true">
-      {t(lang, 'home.hero.scroll')} ↓
+      <span></span>
+      {_('home.hero.scroll')}
     </p>
+    <span class="label-tag label-tag--ph tag" data-placeholder="PH-HERO">
+      {_('label.illustration')}
+    </span>
   </div>
 </section>
 
 <style>
-  .stage {
-    min-height: 100svh;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    padding: 90px var(--pad) 40px;
-    gap: 18px;
-    position: relative;
+  .s1 {
+    background: #0b1420;
+    color: #fff;
   }
-  .scene {
-    width: min(1180px, 100%);
-    max-height: 70svh;
+  .stage {
+    --build: 1;
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .layer {
+    position: absolute;
+    translate: calc(var(--px, 0) * var(--d, 0) * 1px) calc(var(--py, 0) * var(--d, 0) * 0.6px);
+  }
+  .sky {
+    inset: -4%;
+  }
+  .sky img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 78%;
+  }
+  .sun {
+    inset: 0;
+    background: radial-gradient(60vmax 34vmax at 70% 78%, rgba(255, 176, 72, 0.5), transparent 70%);
+    mix-blend-mode: screen;
+    opacity: calc(0.25 + var(--build) * 0.75);
+  }
+  .word {
+    left: 50%;
+    top: 13svh;
+    width: min(92vw, 150svh);
+    margin-left: calc(min(92vw, 150svh) / -2);
+  }
+  .word svg {
+    width: 100%;
     height: auto;
     overflow: visible;
+    filter: drop-shadow(0 10px 40px rgba(4, 9, 16, 0.55));
   }
-  .s1-foot {
+  .cable {
+    fill: none;
+    stroke: #0c1118;
+    stroke-width: 2.4;
+  }
+  .hook {
+    fill: #d4a646;
+  }
+  /* in front of the crane, so the name is never crossed out */
+  .word {
+    z-index: 1;
+  }
+  .haze {
+    inset: auto 0 0;
+    height: 46%;
+    background: linear-gradient(0deg, rgba(18, 20, 28, 0.85), rgba(190, 112, 48, 0.22) 55%, transparent);
+  }
+  .tower {
+    right: 4vw;
+    bottom: -3svh;
+    height: 88svh;
+    aspect-ratio: 1100 / 1656;
+  }
+  .tower-in {
     position: absolute;
-    right: var(--pad);
-    bottom: 36px;
-    max-width: 30ch;
-    text-align: right;
+    inset: 0;
+    transform-origin: 50% 100%;
+  }
+  .tower img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* the raw shell shows above the line, the finished building below it */
+  .raw {
+    clip-path: inset(0 0 calc(var(--build) * 100%) 0);
+  }
+  .done {
+    clip-path: inset(calc((1 - var(--build)) * 100%) 0 0 0);
+    filter: drop-shadow(0 0 46px rgba(255, 178, 74, 0.35));
+  }
+  .scan {
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    top: calc((1 - var(--build)) * 100%);
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #ffd98a 18%, #fff3d4 50%, #ffd98a 82%, transparent);
+    box-shadow:
+      0 0 18px 3px rgba(255, 196, 92, 0.85),
+      0 0 90px 22px rgba(255, 166, 60, 0.4);
+    opacity: var(--scan, 0);
+  }
+  .scan::after {
+    content: attr(data-now);
+    position: absolute;
+    right: 100%;
+    top: -0.62em;
+    margin-right: 10px;
+    white-space: nowrap;
+    font-family: var(--display);
+    font-stretch: 62%;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(1.1rem, 2vw, 1.9rem);
+    line-height: 1.2;
+    color: #ffe2a6;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+  }
+  .dust {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  .lead {
+    left: -1.5vw;
+    bottom: -10svh;
+    width: max(114vw, 160svh);
+  }
+  .lead img {
+    width: 100%;
+    height: auto;
+  }
+  .shade {
+    inset: 0;
+    background:
+      radial-gradient(52vw 62svh at 8% 78%, rgba(7, 12, 20, 0.8), transparent 78%),
+      linear-gradient(0deg, rgba(7, 12, 20, 0.8) 0%, transparent 26%);
+  }
+  .copy {
+    position: absolute;
+    left: var(--pad);
+    bottom: 13svh;
+    max-width: min(34rem, 37vw);
+    text-shadow: 0 2px 20px rgba(4, 9, 16, 0.7);
   }
   .line {
-    font: 800 clamp(1rem, 1.5vw, 1.25rem) / 1.2 var(--font);
-    margin: 0 0 6px;
+    font-family: var(--display);
+    font-stretch: 70%;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 3.5vw, 4rem);
+    line-height: 0.95;
+    margin: 0 0 14px;
   }
   .sub {
-    font-size: 0.85rem;
-    color: var(--grey-6);
+    font-size: clamp(0.98rem, 1.15vw, 1.15rem);
+    color: rgba(255, 255, 255, 0.86);
+    margin: 0 0 20px;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     margin: 0;
+    text-shadow: none;
   }
   .scroll {
     position: absolute;
-    left: var(--pad);
-    bottom: 36px;
-    font: 700 0.75rem/1 var(--font);
-    letter-spacing: 0.14em;
+    left: 50%;
+    bottom: 22px;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    font: 700 0.7rem/1 var(--font);
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--grey-6);
     margin: 0;
   }
-  :global([data-tier='static']) .scroll {
-    display: none;
+  .scroll span {
+    width: 1px;
+    height: 34px;
+    background: linear-gradient(#fff0, #ffd98a);
+    transform-origin: 50% 0;
   }
-  :global(.intro[data-ready]) .scene {
+  :global(html.motion) .scroll span {
+    animation: drip 1.9s infinite;
+  }
+  @keyframes drip {
+    0% {
+      transform: scaleY(0);
+    }
+    60% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+  :global([data-tier='static']) .scroll {
     visibility: hidden;
   }
-  @media (max-width: 700px) {
-    .s1-foot {
-      position: static;
-      text-align: center;
-      margin-inline: auto;
+  .tag {
+    top: auto;
+    left: auto;
+    right: 14px;
+    bottom: 14px;
+  }
+  @media (max-width: 800px), (max-aspect-ratio: 1/1) {
+    .word {
+      top: 12svh;
+      width: 92vw;
+      margin-left: -46vw;
+    }
+    .tower {
+      right: 50%;
+      margin-right: calc(66svh * 1100 / 1656 / -2);
+      height: 66svh;
+      bottom: 17svh;
+    }
+    .lead {
+      width: 150svh;
+      left: calc(62vw - 66svh);
+      bottom: -2svh;
+      display: none;
+    }
+    .shade {
+      background: linear-gradient(
+        0deg,
+        rgba(7, 12, 20, 0.96) 12%,
+        rgba(7, 12, 20, 0.78) 34%,
+        transparent 58%
+      );
+    }
+    .copy {
+      right: var(--pad);
+      max-width: none;
+      bottom: 64px;
+    }
+    .scan::after {
+      right: auto;
+      left: 8%;
+      top: -1.5em;
+    }
+    .scroll {
+      display: none;
+    }
+  }
+  /* a phone held sideways: everything, buttons included, fits on the screen */
+  @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+    .stage {
+      min-height: 0;
+    }
+    .copy {
+      bottom: 16px;
+      max-width: 46vw;
+    }
+    .line {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .lead {
+      opacity: 0;
+    }
+    .scroll {
+      display: none;
     }
   }
 </style>

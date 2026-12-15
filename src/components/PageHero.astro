@@ -1,0 +1,70 @@
+---
+/**
+ * WEB-0020 shared hero for the inner pages: dark, a big display title that rises word by word,
+ * the lead, call-to-action buttons and an image that slowly settles. Same text in every tier.
+ */
+import { t, type Lang } from '../lib/i18n';
+interface Props {
+  lang: Lang;
+  kicker: string;
+  title: string;
+  lead: string;
+  image: string;
+  /** Placeholder id for the generated stand-in image (R-PH1). */
+  placeholder: string;
+  primary?: { href: string; label: string };
+  secondary?: { href: string; label: string };
+  index?: string;
+}
+const { lang, kicker, title, lead, image, placeholder, primary, secondary, index } = Astro.props;
+const words = title.split(' ');
+---
+
+<section class="phero">
+  <div class="phero-img" aria-hidden="true">
+    <img class="kenburns" src={image} alt="" width="1600" height="1000" decoding="async" />
+  </div>
+  <span class="label-tag label-tag--ph phero-tag" data-placeholder={placeholder}>
+    {t(lang, 'label.illustration')}
+  </span>
+  <div class="wrap phero-in">
+    <p class="phero-kicker" data-reveal>
+      <span class="dot" aria-hidden="true"></span>
+      {kicker}
+      {index && <span class="idx">{index}</span>}
+    </p>
+    <h1 class="mega phero-title">
+      {words.map((w, i) => (
+        <>
+          <span class="ln">
+            <span class="wd" style={`--w:${i}`}>
+              {w}
+            </span>
+          </span>{' '}
+        </>
+      ))}
+    </h1>
+    <p class="phero-lead" data-reveal style="--delay: 250">
+      {lead}
+    </p>
+    {(primary || secondary) && (
+      <p class="phero-cta" data-reveal style="--delay: 400">
+        {primary && (
+          <a class="pill" href={primary.href}>
+            {primary.label}
+            <i aria-hidden="true"></i>
+          </a>
+        )}
+        {secondary && (
+          <a class="btn btn--ghost btn--light" href={secondary.href}>
+            {secondary.label}
+          </a>
+        )}
+      </p>
+    )}
+  </div>
+  <a class="phero-scroll" href="#content" aria-label={t(lang, 'page.scroll')}>
+    <span aria-hidden="true"></span>
+  </a>
+</section>
+<div id="content"></div>

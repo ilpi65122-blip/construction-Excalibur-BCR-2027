@@ -5,12 +5,21 @@
  */
 interface Props {
   kind: 'wall' | 'drywall' | 'ceilings' | 'insulation' | 'finishing';
+  /** WEB-0020: draw the lines when the drawing scrolls into view (src/scripts/motion.ts). */
+  draw?: boolean;
 }
-const { kind } = Astro.props;
+const { kind, draw } = Astro.props;
 const studs = [0, 1, 2, 3, 4, 5];
 ---
 
-<svg class={`bp bp--${kind}`} viewBox="0 0 420 260" aria-hidden="true" fill="none" stroke="currentColor">
+<svg
+  class={`bp bp--${kind}`}
+  viewBox="0 0 420 260"
+  aria-hidden="true"
+  fill="none"
+  stroke="currentColor"
+  data-draw={draw ? '' : undefined}
+>
   {kind === 'wall' && (
     <g stroke-width="1.6">
       {/* plan section of a metal stud wall: board both sides, C-studs at 600 mm, wool between */}

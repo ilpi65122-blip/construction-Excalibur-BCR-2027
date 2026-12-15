@@ -25,15 +25,13 @@
     "@pmndrs/assets": "1.7.0",
     "astro": "7.4.14",
     "fastify": "5.12.8",
-    "gsap": "3.15.1",
-    "three": "0.187.0"
+    "gsap": "3.15.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.7",
-    "@types/three": "0.187.0",
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.3",
     "prettier": "3.10.2",
