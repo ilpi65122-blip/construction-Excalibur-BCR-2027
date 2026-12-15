@@ -73,11 +73,11 @@ test('/ sends a Dutch browser to /nl/', async ({ browser }) => {
   await ctx.close();
 });
 
-test('R-A1 keyboard reaches every floor in S6', async ({ page }) => {
+test('R-A1 keyboard reaches every floor in S5 (15 strips, top first)', async ({ page }) => {
   await page.goto('/en/');
-  await expect(page.locator('[data-floor]')).toHaveCount(12);
+  await expect(page.locator('[data-floor]')).toHaveCount(15);
   await page.locator('[data-floor]').first().focus();
-  await expect(page.locator('[data-floor-name]')).toHaveText('Level 12');
+  await expect(page.locator('[data-floor-name]')).toHaveText('Level 15');
 });
 
 test('R-PH1 placeholders are marked on screen', async ({ page }) => {
@@ -85,18 +85,18 @@ test('R-PH1 placeholders are marked on screen', async ({ page }) => {
   expect(await page.locator('[data-placeholder]').count()).toBeGreaterThan(5);
 });
 
-test('S4 moving tiers show one step line with one step lit; static shows a caption per image', async ({
+test('S6 moving tiers show one step line with one step lit; static shows a caption per image', async ({
   browser,
 }) => {
   const look = async (reducedMotion: 'reduce' | 'no-preference') => {
     const ctx = await browser.newContext({ reducedMotion, viewport: { width: 1440, height: 900 } });
     const p = await ctx.newPage();
     await p.goto('/en/');
-    await p.locator('#build').scrollIntoViewIfNeeded();
+    await p.locator('#inside').scrollIntoViewIfNeeded();
     const r = {
-      stepsVisible: await p.locator('#build .steps').isVisible(),
-      lit: await p.locator('#build .steps li.on').count(),
-      captions: await p.locator('#build figcaption:visible').count(),
+      stepsVisible: await p.locator('#inside .steps').isVisible(),
+      lit: await p.locator('#inside .steps li.on').count(),
+      captions: await p.locator('#inside figcaption:visible').count(),
     };
     await ctx.close();
     return r;

@@ -1,6 +1,8 @@
 @import '@fontsource/archivo/500.css';
 @import '@fontsource/archivo/700.css';
 @import '@fontsource/archivo/900.css';
+/* WEB-0019: Archivo's width axis for the heavy condensed display type of the reference video */
+@import '@fontsource-variable/archivo/wdth.css';
 
 /* R-C1 colour tokens (logo signed 7 Dec 2026, assets/logo/README.md) */
 :root {
@@ -17,6 +19,10 @@
   --max: 1600px;
   --pad: clamp(20px, 5vw, 64px);
   --font: 'Archivo', system-ui, sans-serif;
+  --display: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
+  --fog: #e6e8eb;
+  --navy: #121821;
+  --paint: #c08d24;
   color-scheme: light;
 }
 *,
@@ -146,4 +152,57 @@ p {
 }
 .label-tag--ph {
   background: #ffe066;
+}
+
+/* WEB-0019 shared display type and pill button */
+.mega {
+  font-family: var(--display);
+  font-stretch: 62%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  font-size: clamp(3.2rem, 10vw, 10.5rem);
+  margin: 0 0 0.25em;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 0.95rem/1 var(--font);
+  padding: 0.85em 0.95em 0.85em 1.3em;
+  border-radius: 999px;
+  background: var(--paint);
+  color: var(--ink);
+  text-decoration: none;
+  border: 0;
+}
+.pill i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  position: relative;
+}
+.pill i::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--accent-on-dark);
+}
+.pill:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pill--ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pill--ink i {
+  background: var(--paint);
+}
+.pill--ink:hover {
+  background: var(--paper);
+  color: var(--ink);
 }

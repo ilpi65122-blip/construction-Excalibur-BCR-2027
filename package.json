@@ -20,7 +20,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
+    "@fontsource-variable/archivo": "5.3.1",
     "@fontsource/archivo": "5.3.1",
+    "@pmndrs/assets": "1.7.0",
     "astro": "7.4.14",
     "fastify": "5.12.8",
     "gsap": "3.15.1",
