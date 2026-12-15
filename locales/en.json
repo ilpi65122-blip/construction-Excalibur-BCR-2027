@@ -110,6 +110,7 @@
   "contact.email": "E-mail",
   "contact.phone": "Phone",
   "contact.whatsapp": "WhatsApp",
+  "form.preview": "This is a preview of the website, so the form does not send yet.",
   "form.name": "Name",
   "form.email": "E-mail",
   "form.phone": "Phone (optional)",
