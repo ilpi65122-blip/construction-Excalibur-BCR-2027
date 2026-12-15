@@ -30,8 +30,16 @@ Found by looking at every home section in en, nl and pl, and fixed: cards under 
 - About (values) and Freelancers (trades): photo cards. Contractors: the gold line runs along the job steps while scrolling.
 
 ## Images
-Generated with GPT Image 2.6 on Geo's account. Every scene carries the "Illustration" label with a `PH-…` id (R-PH1); the three background textures (plaster wall, gold plaster, metal studs: `tex-*.webp`) do not. They are stand-ins, never presented as Excalibur projects; real site photos replace them.
+Generated with GPT Image 2.6 on Geo's account. Every scene carries the "Illustration" label with a `PH-…` id (R-PH1); the two background textures (plaster wall, metal studs: `tex-*.webp`) do not. They are stand-ins, never presented as Excalibur projects; real site photos replace them.
 
 ## Open for Geo
 - Room texts on the floor explorer are drafts.
 - WEB-0002 named Three.js; this ticket drops it (see the amendment there).
+
+## One visual style (Geo, 15 Dec 2026: "the whole aesthetic must be better")
+
+- One gold: `--paint` is now the logo's on-dark gold `#d4a646`; `--brass` is the gradient for buttons and gold cards.
+- Header: dark glass with the white wordmark, the quote button in brass. Headlines share one condensed type.
+- "Illustration" labels stay on every scene, as small dark glass pills instead of yellow blocks.
+- The flat gold closing sections are replaced by one evening photo per page (`close-*.webp`, labels `PH-CLOSE-*`); `tex-gold.webp` is removed.
+- A faint film grain lies over every page.

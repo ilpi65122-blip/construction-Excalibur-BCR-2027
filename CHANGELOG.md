@@ -1,6 +1,7 @@
 # Changelog — 01 Website + hub
 
 ## Unreleased
+- One visual style for every page: dark glass header, brass gold, one headline type, quiet image labels, film grain, and an evening photo behind each closing section (WEB-0022).
 - New phone menu, footer, 404 page and form feedback, photo cards on About and Freelancers, one header on every page; titles and layouts checked at phone, tablet and desktop widths (WEB-0022).
 - Photo-real home page: the hero tower finishes floor by floor as you scroll, a real-looking truck, a drive out of the trailer, a room behind every floor, and an own photo in every section and on every page; the WebGL scenes are gone (WEB-0022).
 - The 3D truck looks more like a real one: rounded cab with raked windscreen, chrome grille and rims, LED lights, tyre tread, fuel tank, exhaust, trailer contour marking and side rails (WEB-0021).

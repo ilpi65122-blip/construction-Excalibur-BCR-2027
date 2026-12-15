@@ -174,7 +174,7 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
           {_('label.placeholder')}
         </span>
       )}
-      <h2 id="s4-title">{_('home.build.title')}</h2>
+      <h2 id="s4-title">{_('home.build.title').replace(/-/g, '-\u2060')}</h2>
       <p>{_('home.build.text')}</p>
     </div>
     <div class="s4-count">

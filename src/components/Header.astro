@@ -15,7 +15,7 @@ const nav: PageKey[] = ['projects', 'contractors', 'freelancers', 'about', 'cont
 <header class:list={['site-header', { 'site-header--overlay': overlay }]}>
   <div class="wrap bar">
     <a class="brand" href={pathFor(lang, 'home')} aria-label="Excalibur BCR">
-      <Wordmark />
+      <Wordmark onDark={overlay} />
     </a>
     <nav class="nav" aria-label={t(lang, 'nav.menu')}>
       <ul>
@@ -257,8 +257,9 @@ const nav: PageKey[] = ['projects', 'contractors', 'freelancers', 'about', 'cont
   }
   .site-header--overlay .brand {
     width: 150px;
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(10px);
+    background: rgba(12, 17, 25, 0.84);
+    border: 1px solid var(--hairline);
+    backdrop-filter: blur(16px);
     padding: 8px 12px;
     border-radius: 10px;
     box-sizing: content-box;
@@ -270,18 +271,33 @@ const nav: PageKey[] = ['projects', 'contractors', 'freelancers', 'about', 'cont
     }
   }
   .site-header--overlay .nav ul {
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(10px);
+    background: rgba(12, 17, 25, 0.84);
+    border: 1px solid var(--hairline);
+    backdrop-filter: blur(16px);
     padding: 9px 18px;
     border-radius: 999px;
     gap: 18px;
   }
   .site-header--overlay .nav a {
-    font-size: 0.8rem;
+    font-size: 0.88rem;
+    color: #fff;
+  }
+  .site-header--overlay .nav a:hover,
+  .site-header--overlay .langs a:hover {
+    color: var(--accent-on-dark);
+  }
+  .site-header--overlay .langs a {
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .site-header--overlay .nav a[aria-current='page'],
+  .site-header--overlay .langs a[aria-current='true'] {
+    color: #fff;
+    box-shadow: inset 0 -2px 0 var(--accent-on-dark);
   }
   .site-header--overlay .langs {
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(10px);
+    background: rgba(12, 17, 25, 0.84);
+    border: 1px solid var(--hairline);
+    backdrop-filter: blur(16px);
     padding: 8px 12px;
     border-radius: 999px;
   }
@@ -298,10 +314,21 @@ const nav: PageKey[] = ['projects', 'contractors', 'freelancers', 'about', 'cont
     background: var(--accent-on-dark);
   }
   .site-header--overlay .quote {
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    border: 0;
+    background: var(--brass);
+    color: var(--ink);
+  }
+  .site-header--overlay .quote i {
+    background: var(--ink);
+  }
+  .site-header--overlay .quote:hover {
+    background: #fff;
   }
   .site-header--overlay .mobile summary {
-    background: rgba(255, 255, 255, 0.85);
+    color: #fff;
+    background: rgba(12, 17, 25, 0.84);
+    border: 1px solid var(--hairline);
+    backdrop-filter: blur(16px);
     border-radius: 999px;
     padding: 8px 14px;
   }

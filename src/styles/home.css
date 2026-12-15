@@ -127,9 +127,7 @@ html:not([data-tier='static']) .track {
   width: min(520px, 86vw);
 }
 .t-lead h2 {
-  font-size: clamp(1.6rem, 2.7vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1.08;
+  font-size: clamp(2rem, 3.4vw, 3.4rem);
 }
 .t-lead .dim {
   color: #6f747d;
@@ -234,7 +232,7 @@ html:not([data-tier='static']) .card {
   border: 1px solid #353a43;
 }
 .card--gold {
-  background: var(--paint);
+  background: var(--brass);
   color: var(--ink);
 }
 .t-nums {
@@ -400,12 +398,18 @@ html[data-tier='static'] .doors {
   text-shadow: 0 1px 18px rgba(0, 0, 0, 0.45);
   opacity: var(--copy, 1);
 }
+.s4-copy h2,
+.t-lead h2 {
+  font-stretch: 62%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.95;
+}
 .s4-copy h2 {
-  font-size: clamp(1.4rem, 2.3vw, 2.2rem);
-  font-weight: 800;
+  font-size: clamp(2rem, 3.7vw, 3.8rem);
 }
 .s4-copy p {
-  font-size: 0.92rem;
+  font-size: 1rem;
 }
 .s4-copy .label-tag {
   position: static;

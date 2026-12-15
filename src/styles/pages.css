@@ -210,9 +210,32 @@ html.motion .phero-scroll span {
     background-attachment: fixed;
   }
 }
+/* the closing section of each page: its own evening photo */
 .pg--gold {
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(8, 12, 18, 0.82), rgba(8, 12, 18, 0.35)),
+    var(--photo) 50% 50% / cover,
+    var(--navy);
+  border-top: 2px solid var(--paint);
+}
+.pg--gold .lead--ink {
+  color: rgba(255, 255, 255, 0.82);
+}
+.pg--gold .form-grid .bp {
+  color: var(--accent-on-dark);
+}
+.pg--gold .form-card {
   color: var(--ink);
-  background: var(--paint) url('/assets/illustrations/tex-gold.webp') 50% 50% / cover;
+}
+.pg--gold .phero-cta .pill--ink,
+.pg--gold .area .pill--ink {
+  background: var(--brass);
+  color: var(--ink);
+}
+.pg--gold .phero-cta .pill--ink i,
+.pg--gold .area .pill--ink i {
+  background: var(--ink);
 }
 .pg-head {
   margin-bottom: clamp(36px, 5vw, 70px);
@@ -618,7 +641,7 @@ html.motion .phero-scroll span {
   backdrop-filter: blur(14px);
 }
 .chain-big li.mid {
-  background: var(--paint);
+  background: var(--brass);
   color: var(--ink);
   border-color: var(--paint);
   transform: translateY(-14px);
