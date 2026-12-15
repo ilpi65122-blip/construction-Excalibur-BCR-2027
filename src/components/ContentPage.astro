@@ -7,7 +7,6 @@ import { pathFor, t, type Lang, type PageKey } from '../lib/i18n';
 import { COMPANY } from '../lib/company';
 import { SHOWCASES } from '../lib/showcases';
 import services from '../../content/services.json';
-import tower from '../../content/tower.json';
 import LeadForm from './LeadForm.astro';
 import PageHero from './PageHero.astro';
 import Marquee from './Marquee.astro';
@@ -20,14 +19,8 @@ interface Props {
 const { lang, page } = Astro.props;
 const _ = (k: string, v?: Record<string, string | number>) => t(lang, k, v);
 const ILL = '/assets/illustrations';
-/** One generated stand-in per service, until real site photos arrive (labelled Illustration). */
-const SERVICE_IMG: Record<string, string> = {
-  drywall: 'room-2-frame',
-  ceilings: 'room-4-ceiling',
-  insulation: 'room-3-board',
-  finishing: 'room-5-handover',
-  staffing: 'room-1-measure',
-};
+/** Its own four-step time-lapse, so this page repeats nothing from the home page. */
+const canal = ['canal-1', 'canal-2', 'canal-3', 'canal-4'];
 const serviceWords = services.services.map((s) => _(`services.${s}`));
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const words = (s: string) => s.split(' ');
@@ -40,7 +33,7 @@ const words = (s: string) => s.split(' ');
       kicker={_('contractors.kicker')}
       title={_('contractors.title')}
       lead={_('contractors.lead')}
-      image={`${ILL}/office-finished.webp`}
+      image={`${ILL}/hero-contractors.webp`}
       placeholder="PH-HERO-CONTRACTORS"
       primary={{ href: '#quote', label: _('cta.quote') }}
       secondary={{ href: '#process', label: _('contractors.processTitle') }}
@@ -59,7 +52,7 @@ const words = (s: string) => s.split(' ');
             <li class="svc-card" data-spot data-tilt>
               <figure>
                 <img
-                  src={`${ILL}/${SERVICE_IMG[s]}.webp`}
+                  src={`${ILL}/svc-${s}.webp`}
                   alt=""
                   width="1024"
                   height="688"
@@ -81,7 +74,7 @@ const words = (s: string) => s.split(' ');
       </div>
     </section>
 
-    <section class="pg pg--ink bill">
+    <section class="pg pg--ink pg--studs bill">
       <div class="wrap bill-in">
         <div>
           <header class="pg-head" data-reveal>
@@ -176,7 +169,7 @@ const words = (s: string) => s.split(' ');
       kicker={_('freelancers.kicker')}
       title={_('freelancers.title')}
       lead={_('freelancers.lead')}
-      image={`${ILL}/room-2-frame.webp`}
+      image={`${ILL}/hero-freelancers.webp`}
       placeholder="PH-HERO-FREELANCERS"
       primary={{ href: '#apply', label: _('freelancers.formTitle') }}
       secondary={{ href: '#pay', label: _('freelancers.payTitle') }}
@@ -204,7 +197,7 @@ const words = (s: string) => s.split(' ');
       </div>
     </section>
 
-    <section class="pg pg--ink" id="pay">
+    <section class="pg pg--ink pg--gear" id="pay">
       <div class="wrap">
         <header class="pg-head" data-reveal>
           <p class="eyebrow">02</p>
@@ -278,7 +271,7 @@ const words = (s: string) => s.split(' ');
       </div>
     </section>
 
-    <section class="pg pg--ink">
+    <section class="pg pg--ink pg--atrium">
       <div class="wrap">
         <header class="pg-head" data-reveal>
           <p class="eyebrow">01</p>
@@ -352,7 +345,7 @@ const words = (s: string) => s.split(' ');
       kicker={_('projects.kicker')}
       title={_('projects.title')}
       lead={_('projects.lead')}
-      image={`${ILL}/street-5.webp`}
+      image={`${ILL}/hero-projects.webp`}
       placeholder="PH-HERO-PROJECTS"
       primary={{ href: pathFor(lang, 'contact'), label: _('cta.quote') }}
     />
@@ -380,7 +373,7 @@ const words = (s: string) => s.split(' ');
             <p class="lead">{_('projects.soonText')}</p>
           </header>
           <div class="scrub" data-scrub data-reveal="scale">
-            {tower.stills.map((name, i) => (
+            {canal.map((name, i) => (
               <img
                 src={`${ILL}/${name}.webp`}
                 alt=""
@@ -388,27 +381,20 @@ const words = (s: string) => s.split(' ');
                 height="1000"
                 loading="lazy"
                 decoding="async"
-                class={i === tower.stills.length - 1 ? 'on' : undefined}
+                class={i === canal.length - 1 ? 'on' : undefined}
               />
             ))}
-            <span class="label-tag label-tag--ph" data-placeholder="PH-STREET-TIMELAPSE">
+            <span class="label-tag label-tag--ph" data-placeholder="PH-CANAL-TIMELAPSE">
               {_('label.illustration')}
             </span>
             <ol class="scrub-ticks" aria-hidden="true">
-              {tower.stills.map((_n, i) => (
-                <li class={i === tower.stills.length - 1 ? 'on' : undefined}>{pad2(i + 1)}</li>
+              {canal.map((_n, i) => (
+                <li class={i === canal.length - 1 ? 'on' : undefined}>{pad2(i + 1)}</li>
               ))}
             </ol>
             <label class="scrub-range">
               <span class="sr-only">{_('projects.dragHint')}</span>
-              <input
-                type="range"
-                min="1"
-                max={tower.stills.length}
-                value={tower.stills.length}
-                step="1"
-                data-scrub-range
-              />
+              <input type="range" min="1" max={canal.length} value={canal.length} step="1" data-scrub-range />
             </label>
           </div>
           <p class="hint" data-reveal>
@@ -441,7 +427,7 @@ const words = (s: string) => s.split(' ');
       kicker={_('contact.kicker')}
       title={_('contact.title')}
       lead={_('contact.lead')}
-      image={`${ILL}/room-5-handover.webp`}
+      image={`${ILL}/hero-contact.webp`}
       placeholder="PH-HERO-CONTACT"
       primary={{ href: '#form', label: _('cta.quote') }}
     />

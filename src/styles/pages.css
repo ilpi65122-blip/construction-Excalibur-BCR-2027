@@ -29,8 +29,8 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgba(18, 24, 33, 0.94) 0%, rgba(18, 24, 33, 0.72) 48%, rgba(18, 24, 33, 0.2) 100%),
-    linear-gradient(0deg, rgba(18, 24, 33, 0.9) 0%, transparent 45%);
+    linear-gradient(90deg, rgba(8, 12, 18, 0.72) 0%, rgba(8, 12, 18, 0.35) 45%, transparent 75%),
+    linear-gradient(0deg, rgba(8, 12, 18, 0.82) 0%, transparent 50%);
 }
 .phero::after {
   content: '';
@@ -185,20 +185,34 @@ html.motion .phero-scroll span {
   overflow: hidden;
 }
 .pg--light {
-  background: var(--fog);
   color: var(--ink);
+  background: #eceae6 url('/assets/illustrations/tex-plaster.webp') 50% 50% / cover;
 }
+/* WEB-0022: dark sections carry their own photo, the gold ones a trowelled plaster wall */
 .pg--ink {
-  background: var(--navy);
+  --photo: url('/assets/illustrations/tex-studs.webp');
   color: #fff;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background:
+    linear-gradient(90deg, rgba(10, 15, 22, 0.88), rgba(10, 15, 22, 0.6)),
+    var(--photo) 50% 50% / cover,
+    var(--navy);
+}
+.pg--gear {
+  --photo: url('/assets/illustrations/gear-wall.webp');
+}
+.pg--atrium {
+  --photo: url('/assets/illustrations/atrium-night.webp');
+}
+@media (min-width: 901px) and (hover: hover) {
+  html.motion .pg--ink,
+  html.motion .pg--gold,
+  html.motion .pg--light {
+    background-attachment: fixed;
+  }
 }
 .pg--gold {
-  background: var(--paint);
   color: var(--ink);
+  background: var(--paint) url('/assets/illustrations/tex-gold.webp') 50% 50% / cover;
 }
 .pg-head {
   margin-bottom: clamp(36px, 5vw, 70px);
@@ -305,7 +319,8 @@ html.motion .phero-scroll span {
   border: 1.5px solid rgba(255, 255, 255, 0.18);
   border-radius: 18px;
   padding: 26px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(12, 18, 27, 0.55);
+  backdrop-filter: blur(14px);
 }
 .rate-unit {
   display: block;
@@ -513,7 +528,8 @@ html.motion .phero-scroll span {
   border-radius: 999px 999px 24px 24px;
   padding: 34px 24px 26px;
   text-align: center;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(12, 18, 27, 0.55);
+  backdrop-filter: blur(14px);
 }
 .cycle li:not(:last-child)::after {
   content: '→';
@@ -598,7 +614,8 @@ html.motion .phero-scroll span {
   padding: 30px 26px;
   display: grid;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(12, 18, 27, 0.55);
+  backdrop-filter: blur(14px);
 }
 .chain-big li.mid {
   background: var(--paint);
@@ -876,6 +893,10 @@ html.motion .phero-scroll span {
   }
 }
 @media (max-width: 700px) {
+  /* the subject of every hero photo stands on the right: keep it in view on a phone */
+  .phero-img img {
+    object-position: 80% 50%;
+  }
   .svc,
   .rate-pair,
   .perks,

@@ -1,42 +1,88 @@
 ---
-// Side view of our truck (lite tier and fallback for the 3D truck): tractor unit + box trailer, our livery.
+// WEB-0022: our truck as a photo-real cut-out (generated, labelled Illustration) with the real wordmark on the box.
 import mark from '../../assets/brand/excalibur-bcr-wordmark-colour-on-dark.svg?raw';
 const inner = mark.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-const R = 26;
-const axles = [160, 205, 250, 690, 860];
+/** Image size in px, and the wheel centres measured in it. */
+const W = 2632;
+const H = 828;
+const RIM = 66;
+const axles = [
+  [333, 718.5],
+  [573.6, 718.5],
+  [813, 718.5],
+  [1760, 718.5],
+  [2361, 715.4],
+];
 ---
 
-<svg class="truck" viewBox="0 0 1000 300" role="img" aria-label="Excalibur BCR truck">
-  <!-- trailer box -->
-  <rect x="40" y="40" width="660" height="170" rx="4" fill="#16181C"></rect>
-  <path d="M120 40 H170 L245 210 H195 Z" fill="#C08D24"></path>
-  <path d="M640 40 H662 L700 120 V170 Z" fill="#C08D24"></path>
-  <g transform="translate(290 78) scale(0.33)" set:html={inner} />
-  <rect x="40" y="210" width="660" height="12" fill="#2a2d33"></rect>
-  <!-- tractor -->
-  <path d="M760 60 H905 Q925 60 925 80 V236 H760 Z" fill="#2B2F36"></path>
-  <path d="M812 60 H836 L790 236 H766 Z" fill="#C08D24"></path>
-  <rect x="858" y="80" width="56" height="52" rx="4" fill="#0B1017"></rect>
-  <rect x="712" y="222" width="220" height="16" fill="#0D0E10"></rect>
-  <rect x="922" y="200" width="16" height="36" rx="3" fill="#0D0E10"></rect>
-  {axles.map((cx) => (
-    <g class="wheel" data-cx={cx}>
-      <circle cx={cx} cy={300 - R - 8} r={R} fill="#121315" />
-      <circle cx={cx} cy={300 - R - 8} r={R * 0.58} fill="#AEB4BB" />
-      <rect x={cx - 3} y={300 - R - 8 - 13} width="6" height="26" fill="#55595f" />
-      <rect x={cx - 13} y={300 - R - 8 - 3} width="26" height="6" fill="#55595f" />
-    </g>
-  ))}
-</svg>
+<div class="truck" role="img" aria-label="Excalibur BCR truck">
+  <img
+    class="mirror"
+    src="/assets/illustrations/truck-side.webp"
+    alt=""
+    width={W}
+    height={H}
+    aria-hidden="true"
+  />
+  <span class="beam" aria-hidden="true"></span>
+  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+    <image href="/assets/illustrations/truck-side.webp" width={W} height={H} />
+    <g transform="translate(420 170) scale(1.1)" set:html={inner} />
+    {axles.map(([x, y]) => (
+      <image
+        class="wheel"
+        href="/assets/illustrations/truck-rim.webp"
+        x={x - RIM}
+        y={y - RIM}
+        width={RIM * 2}
+        height={RIM * 2}
+      />
+    ))}
+  </svg>
+</div>
 
 <style>
   .truck {
-    width: min(820px, 92%);
-    height: auto;
+    position: relative;
+    width: min(1040px, 74vw, 118svh);
+    aspect-ratio: 2632 / 828;
+  }
+  .truck svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     overflow: visible;
+  }
+  .mirror {
+    position: absolute;
+    left: 0;
+    top: 97%;
+    width: 100%;
+    height: auto;
+    transform: scaleY(-1);
+    opacity: 0.32;
+    filter: blur(5px);
+    mask-image: linear-gradient(0deg, #000, transparent 62%);
+  }
+  .beam {
+    position: absolute;
+    left: 98.5%;
+    top: 50%;
+    width: 62%;
+    height: 52%;
+    background: linear-gradient(90deg, rgba(255, 240, 205, 0.62), transparent 88%);
+    clip-path: polygon(0 34%, 100% 12%, 100% 100%, 0 46%);
+    filter: blur(7px);
+    mix-blend-mode: screen;
   }
   .wheel {
     transform-box: fill-box;
     transform-origin: center;
+  }
+  @media (max-width: 800px) {
+    .truck {
+      width: 118vw;
+    }
   }
 </style>

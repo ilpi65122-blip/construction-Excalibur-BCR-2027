@@ -263,5 +263,20 @@
   "home.promises.p5T": "Ploegen die uw taal spreken",
   "home.promises.p5": "Engels, Nederlands en Pools op de bouw.",
   "home.promises.p6T": "In heel Nederland",
-  "home.promises.p6": "Ploegen waar de klus is, gepland op uw planning."
+  "home.promises.p6": "Ploegen waar de klus is, gepland op uw planning.",
+  "home.rooms.penthouse": "Penthouse",
+  "home.rooms.penthouseText": "Gebogen wanden en een schuin plafond zonder zichtbare naad.",
+  "home.rooms.hotel": "Hotelsuite",
+  "home.rooms.hotelText": "Stille wanden, een verlaagd plafond met lichtkoven en vochtbestendige beplating.",
+  "home.rooms.apartment": "Appartement",
+  "home.rooms.apartmentText": "Metal-studwanden, isolatie en glad stucwerk, klaar voor de vloer en de keuken.",
+  "home.rooms.clinic": "Kliniek",
+  "home.rooms.clinicText": "Geïsoleerde wanden, vlakke deurkozijnen en naadloze plafonds.",
+  "home.rooms.office": "Kantoor",
+  "home.rooms.officeText": "Akoestische plafonds en scheidingswanden, klaar voor het glas.",
+  "home.rooms.lobby": "Lobby",
+  "home.rooms.lobbyText": "Dubbele hoogte, strakke lijnen en licht in het plafond verwerkt.",
+  "home.rooms.up": "Een verdieping omhoog",
+  "home.rooms.down": "Een verdieping omlaag",
+  "home.rooms.close": "Sluiten"
 }

@@ -1,0 +1,27 @@
+---
+owner: Geo
+home: repo
+readers: AI → AI
+shape: templates/ticket.md
+gate: human sign-off on the PR
+---
+# WEB-0022 — Photo-real hero, own images per section, floor explorer
+
+- **Asked by**: Geo, 2026-12-15: "the site looks so damn flat and boring … generate more images for different sections so its not the same ones everywhere … when u click a floor in the building, it shows the same images like when u scroll down … there are many empty sections with just a color … i want the hero to be much improved with more effects and life. 3d itself is ugly."
+
+## What changed
+- **S1 hero** (`Hero.astro`, `scripts/hero.ts`): layered dusk photo. The crane lowers the gold I into the name; scrolling finishes the tower floor by floor behind a glowing line with sparks; gold dust, pointer parallax and a slow push-in.
+- **S2 road** (`Truck.astro`): photo-real truck with our wordmark, turning wheels, headlight beam, reflection, rain, and a city that slides past.
+- **S3**: seen from inside the trailer. The doors open and the page drives out onto the street where the S4 time-lapse starts.
+- **S5 floor explorer** (`scripts/floors.ts`, `content/floor-rooms.json`): each floor opens a full-screen room, bare and finished, with a drag line and a lift panel (buttons, arrow keys). Six rooms over 15 floors: lobby, office, clinic, apartment, hotel suite, penthouse.
+- **S7–S11**: a photo of its own behind every section; S10 has one per trade.
+- **Inner pages**: own hero photo, own service cards, a canal-side time-lapse on Projects, photo or plaster backgrounds instead of flat colour. `tests/e2e` fails if two home sections share a photo (the street of S3–S5 is one scene on purpose).
+- The WebGL intro (`intro3d.ts`, `gl-kit.ts`), the loader and the `three` dependency are removed. The full tier now means more particles and sparks.
+- Fixed: the Menu button ran off the screen at 375 px.
+
+## Images
+Generated with GPT Image 2.6 on Geo's account, all labelled "Illustration" with a `PH-…` id (R-PH1). They are stand-ins, never presented as Excalibur projects; real site photos replace them.
+
+## Open for Geo
+- Room texts on the floor explorer are drafts.
+- WEB-0002 named Three.js; this ticket drops it (see the amendment there).

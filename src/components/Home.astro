@@ -1,13 +1,14 @@
 ---
 /**
  * WEB-0019 home page, rebuilt after the reference video (project files website/reference-video/study.md).
- * S1–S3 share one 3D scene in the full tier (src/scripts/intro3d.ts); every section also stands alone
- * as plain HTML for the lite and static tiers (R-T1, R-T2: the same text in every tier).
+ * WEB-0022: photo-real layered scenes instead of the WebGL intro; no section reuses another's image.
+ * Every section stands alone as plain HTML for the static tier (R-T1, R-T2: the same text in every tier).
  */
 import { pathFor, t, type Lang } from '../lib/i18n';
 import services from '../../content/services.json';
 import numbers from '../../content/showcase-numbers.json';
 import tower from '../../content/tower.json';
+import floorRooms from '../../content/floor-rooms.json';
 import Hero from './sections/Hero.astro';
 import Truck from './sections/Truck.astro';
 import Blueprint from './sections/Blueprint.astro';
@@ -24,13 +25,7 @@ const ILL = '/assets/illustrations';
 const street = tower.stills; // same street, same camera, five stages
 const rooms = ['room-1-measure', 'room-2-frame', 'room-3-board', 'room-4-ceiling', 'room-5-handover'];
 const steps = [1, 2, 3, 4, 5];
-/** WEB-0020: one generated stand-in per trade, until real site photos arrive (labelled Illustration). */
-const TRADE_IMG: Record<string, string> = {
-  drywall: 'room-2-frame',
-  ceilings: 'room-4-ceiling',
-  insulation: 'room-3-board',
-  finishing: 'room-5-handover',
-};
+const roomOf = (n: number) => floorRooms.rooms.find((r) => n >= r.from && n <= r.to)!.key;
 const floors = [...tower.floors].reverse(); // top floor first in the DOM (reading order top → bottom)
 const DEFAULT_LEVEL = '07';
 const iMark = iObject
@@ -40,18 +35,18 @@ const iMark = iObject
 const pad3 = (n: number) => String(n).padStart(3, '0');
 ---
 
-<div class="loader" aria-hidden="true" data-loader>
-  <span data-loader-num>0</span>
-  <i>%</i>
-</div>
-
 <div class="intro" data-story="intro">
   <Hero lang={lang} />
 
   <!-- S2 the road: truck above, the page slides sideways below -->
   <section id="services" class="s2" data-story="services" aria-labelledby="s2-title">
     <div class="s2-top">
+      <div class="road-bg" aria-hidden="true" data-road></div>
       <Truck />
+      <div class="rain" aria-hidden="true"></div>
+      <span class="label-tag label-tag--ph" data-placeholder="PH-ROAD">
+        {_('label.illustration')}
+      </span>
     </div>
     <div class="s2-band">
       <div class="track">
@@ -117,17 +112,39 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
     </div>
   </section>
 
-  <!-- S3 into the truck -->
+  <!-- S3 out of the truck: the rear doors open onto the street where S4 starts -->
   <section id="how" class="s3" data-story="portal" aria-labelledby="s3-title">
-    <div class="s3-dark" aria-hidden="true"></div>
-    <div class="doors" aria-hidden="true">
-      <span class="door l"></span>
-      <span class="door r"></span>
+    <div class="s3-street" aria-hidden="true">
+      <img
+        src={`${ILL}/${street[0]}.webp`}
+        alt=""
+        width="1600"
+        height="1000"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="s3-box" aria-hidden="true" data-box>
+      <div class="doors">
+        <span class="door l"></span>
+        <span class="door r"></span>
+      </div>
+      <img
+        src={`${ILL}/trailer-inside.webp`}
+        alt=""
+        width="2200"
+        height="1244"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
     <div class="s3-text">
       <h2 id="s3-title">{_('home.portal.title')}</h2>
       <p>{_('home.portal.text')}</p>
     </div>
+    <span class="label-tag label-tag--ph" data-placeholder="PH-TRAILER">
+      {_('label.illustration')}
+    </span>
   </section>
 </div>
 
@@ -198,7 +215,13 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
         const n = String(f.n).padStart(2, '0');
         return (
           <li style={`top:${f.top}%;height:${f.bottom - f.top}%;left:${f.left}%;width:${f.right - f.left}%`}>
-            <a href="#inside" data-floor={_('home.floors.level', { n })} data-level={n}>
+            <a
+              href="#inside"
+              data-floor={_('home.floors.level', { n })}
+              data-level={n}
+              data-room={roomOf(f.n)}
+              data-room-name={_(`home.rooms.${roomOf(f.n)}`)}
+            >
               <span class="sr-only">{_('home.floors.level', { n })}</span>
             </a>
           </li>
@@ -215,12 +238,76 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
     <p class="floor-name" aria-live="polite" data-floor-name>
       &nbsp;
     </p>
+    <p class="floor-room" data-floor-room aria-hidden="true">
+      &nbsp;
+    </p>
     <a class="pill" href="#inside" data-floor-enter data-template={_('home.floors.enter', { n: '{n}' })}>
       {_('home.floors.enter', { n: DEFAULT_LEVEL })}
       <i aria-hidden="true"></i>
     </a>
   </div>
 </section>
+
+<!-- WEB-0022 the floor explorer: click a floor and step into its own room, bare and finished -->
+<dialog class="rooms" data-rooms aria-labelledby="rooms-level">
+  <div class="rooms-stage">
+    {floorRooms.rooms.map((r) => (
+      <section class="room" data-room-view={r.key}>
+        <img class="room-raw" data-src={`${ILL}/floor-${r.key}-raw.webp`} alt="" />
+        <img class="room-done" data-src={`${ILL}/floor-${r.key}.webp`} alt="" />
+        <div class="room-copy">
+          <h3 class="mega">{_(`home.rooms.${r.key}`)}</h3>
+          <p>{_(`home.rooms.${r.key}Text`)}</p>
+        </div>
+      </section>
+    ))}
+    <span class="room-edge" aria-hidden="true"></span>
+    <label class="room-range">
+      <span class="sr-only">{_('home.beforeAfter.slider')}</span>
+      <input type="range" min="0" max="100" value="60" data-room-range />
+    </label>
+    <p
+      class="rooms-level"
+      id="rooms-level"
+      data-rooms-level
+      data-template={_('home.floors.level', { n: '{n}' })}
+    >
+      {_('home.floors.level', { n: DEFAULT_LEVEL })}
+    </p>
+    <span class="label-tag label-tag--ph" data-placeholder="PH-FLOOR-ROOMS">
+      {_('label.illustration')}
+    </span>
+    <p class="rooms-hint">
+      <span>{_('home.beforeAfter.after')}</span>
+      <i aria-hidden="true">↔</i>
+      <span>{_('home.beforeAfter.before')}</span>
+    </p>
+    <a class="pill rooms-cta" href={pathFor(lang, 'contact')}>
+      {_('cta.quote')}
+      <i aria-hidden="true"></i>
+    </a>
+    <div class="lift-panel">
+      <button type="button" data-rooms-up aria-label={_('home.rooms.up')}>
+        ↑
+      </button>
+      <ol>
+        {floors.map((f) => (
+          <li>
+            <button type="button" data-rooms-go={String(f.n).padStart(2, '0')}>
+              {String(f.n).padStart(2, '0')}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <button type="button" data-rooms-down aria-label={_('home.rooms.down')}>
+        ↓
+      </button>
+    </div>
+    <button type="button" class="rooms-close" data-rooms-close aria-label={_('home.rooms.close')}>
+      ×
+    </button>
+  </div>
+</dialog>
 
 <!-- S6 inside the floor: interior time-lapse -->
 <section id="inside" class="s6" data-story="inside" aria-labelledby="s6-title">
@@ -261,16 +348,16 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
 
 <!-- S7 built for the finish -->
 <section id="finish" class="s7" data-story="finish" aria-labelledby="s7-title">
-  <div class="s7-blade" aria-hidden="true"></div>
-  <div class="s7-photo">
+  <div class="s7-photo" data-wipe>
     <img
-      src={`${ILL}/office-finished.webp`}
+      src={`${ILL}/finish-gallery.webp`}
       alt=""
-      width="1024"
-      height="688"
+      width="1800"
+      height="1018"
       loading="lazy"
       decoding="async"
     />
+    <span class="s7-blade" aria-hidden="true"></span>
     <span class="label-tag label-tag--ph" data-placeholder="PH-FINISH">
       {_('label.illustration')}
     </span>
@@ -290,21 +377,25 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
 </section>
 
 <!-- S8 our model -->
-<section id="model" class="s8" data-story="model" aria-labelledby="s8-title">
+<section id="model" class="s8 photo-sec" data-story="model" aria-labelledby="s8-title">
+  <div class="photo-bg" data-parallax aria-hidden="true">
+    <img
+      src={`${ILL}/crew-briefing.webp`}
+      alt=""
+      width="1800"
+      height="1018"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <span class="label-tag label-tag--ph" data-placeholder="PH-CREW">
+    {_('label.illustration')}
+  </span>
   <div class="wrap">
     <h2 id="s8-title">
       <span>{_('home.model.title1')}</span>
       <span class="gold">{_('home.model.title2')}</span>
     </h2>
-    <img
-      class="s8-truck"
-      src="/assets/illustrations/truck-side.webp"
-      alt=""
-      width="2131"
-      height="505"
-      loading="lazy"
-      decoding="async"
-    />
     <ol class="chain">
       <li>
         <strong>{_('home.model.contractor')}</strong>
@@ -324,6 +415,7 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
 
 <!-- S9 before / after -->
 <section id="before-after" class="s9" data-story="beforeAfter" aria-labelledby="s9-title">
+  <div class="s9-glow" aria-hidden="true"></div>
   <div class="wrap">
     <h2 id="s9-title">{_('home.beforeAfter.title')}</h2>
     <div class="ba" style="--split: 50%">
@@ -369,7 +461,20 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
 <!-- S10 trades: one full-screen chapter each; the chapters stack on scroll in the moving tiers -->
 <section id="trades" class="s10" data-story="panels" aria-label={_('home.services.title')}>
   {services.trades.map((tr, i) => (
-    <article class={`panel panel--${['gold', 'ink', 'light', 'blue'][i % 4]}`} data-panel>
+    <article class="panel" data-panel>
+      <div class="photo-bg" data-parallax aria-hidden="true">
+        <img
+          src={`${ILL}/trade-${tr}.webp`}
+          alt=""
+          width="1800"
+          height="1018"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <span class="label-tag label-tag--ph" data-placeholder={`PH-TRADE-${tr.toUpperCase()}`}>
+        {_('label.illustration')}
+      </span>
       <div class="wrap panel-in">
         <div class="panel-copy">
           <p class="panel-idx">
@@ -390,19 +495,6 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
           </a>
         </div>
         <div class="panel-visual">
-          <figure class="panel-photo" data-spot data-tilt>
-            <img
-              src={`${ILL}/${TRADE_IMG[tr]}.webp`}
-              alt=""
-              width="1024"
-              height="688"
-              loading="lazy"
-              decoding="async"
-            />
-            <span class="label-tag label-tag--ph" data-placeholder={`PH-TRADE-${tr.toUpperCase()}`}>
-              {_('label.illustration')}
-            </span>
-          </figure>
           <div class="panel-draw">
             <Blueprint kind={tr as 'drywall' | 'ceilings' | 'insulation' | 'finishing'} draw />
           </div>
@@ -413,7 +505,13 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
 </section>
 
 <!-- WEB-0020 why contractors work with us -->
-<section id="why" class="s10b" aria-labelledby="s10b-title">
+<section id="why" class="s10b photo-sec" aria-labelledby="s10b-title">
+  <div class="photo-bg" data-parallax aria-hidden="true">
+    <img src={`${ILL}/plan-desk.webp`} alt="" width="1800" height="1018" loading="lazy" decoding="async" />
+  </div>
+  <span class="label-tag label-tag--ph" data-placeholder="PH-DESK">
+    {_('label.illustration')}
+  </span>
   <div class="wrap">
     <header class="s10b-head" data-reveal>
       <h2 id="s10b-title" class="mega">
@@ -434,7 +532,20 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
 </section>
 
 <!-- S11 closing call -->
-<section id="contact-cta" class="s11" data-story="close" aria-labelledby="s11-title">
+<section id="contact-cta" class="s11 photo-sec" data-story="close" aria-labelledby="s11-title">
+  <div class="photo-bg" data-parallax aria-hidden="true">
+    <img
+      src={`${ILL}/crane-sunrise.webp`}
+      alt=""
+      width="1800"
+      height="1018"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <span class="label-tag label-tag--ph" data-placeholder="PH-SUNRISE">
+    {_('label.illustration')}
+  </span>
   <div class="wrap s11-inner">
     <div>
       <h2 id="s11-title" class="mega">
@@ -451,15 +562,6 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
         </a>
       </p>
     </div>
-    <svg class="s11-hook" viewBox="0 0 220 520" aria-hidden="true">
-      <line x1="96" y1="0" x2="96" y2="120" stroke="#15171B" stroke-width="4"></line>
-      <line x1="124" y1="0" x2="124" y2="120" stroke="#15171B" stroke-width="4"></line>
-      <rect x="62" y="110" width="96" height="120" rx="14" fill="#15171B"></rect>
-      <circle cx="110" cy="150" r="24" fill="#2b2f36" stroke="#d4a646" stroke-width="4"></circle>
-      <rect x="100" y="230" width="20" height="40" fill="#3a3e45"></rect>
-      <path d="M104 270 h12 v26 a38 38 0 1 1 -58 30 h20 a18 18 0 1 0 26 -14 z" fill="#15171B"></path>
-      <g transform="translate(66 330) scale(0.14)" set:html={iMark} />
-    </svg>
   </div>
 </section>
 

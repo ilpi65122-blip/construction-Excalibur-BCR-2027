@@ -104,3 +104,37 @@ test('S6 moving tiers show one step line with one step lit; static shows a capti
   expect(await look('no-preference')).toEqual({ stepsVisible: true, lit: 1, captions: 0 });
   expect(await look('reduce')).toEqual({ stepsVisible: false, lit: 1, captions: 5 });
 });
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`WEB-0022 a floor opens its own room, not the S6 images (${reducedMotion})`, async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion, viewport: { width: 1440, height: 900 } });
+    const p = await ctx.newPage();
+    await p.goto('/en/');
+    await p.locator('[data-floor][data-level="09"]').click();
+    const dialog = p.locator('[data-rooms]');
+    await expect(dialog).toBeVisible();
+    await expect(p.locator('[data-rooms-level]')).toHaveText('Level 09');
+    await expect(p.locator('.room.on')).toHaveAttribute('data-room-view', 'apartment');
+    await p.locator('[data-rooms-go="15"]').click();
+    await expect(p.locator('.room.on')).toHaveAttribute('data-room-view', 'penthouse');
+    await expect(p.locator('[data-rooms-up]')).toBeDisabled();
+    await p.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await ctx.close();
+  });
+}
+
+test('WEB-0022 no two sections of the home page show the same photo', async ({ page }) => {
+  await page.goto('/en/');
+  const dup = await page.locator('main').evaluate((m) => {
+    const seen = new Map<string, Set<string>>();
+    m.querySelectorAll<HTMLImageElement>('img').forEach((im) => {
+      const src = im.getAttribute('src') ?? im.dataset.src ?? '';
+      const where = im.closest('section[id], dialog')?.id || 'rooms';
+      seen.set(src, (seen.get(src) ?? new Set()).add(where));
+    });
+    return [...seen].filter(([, w]) => w.size > 1).map(([s]) => s.split('/').pop());
+  });
+  // The street runs on on purpose: out of the truck (S3), the time-lapse (S4), then its finished tower (S5).
+  expect(dup.sort()).toEqual(['street-1.webp', 'street-5.webp']);
+});

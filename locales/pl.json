@@ -263,5 +263,20 @@
   "home.promises.p5T": "Ekipy mówiące Twoim językiem",
   "home.promises.p5": "Angielski, niderlandzki i polski na budowie.",
   "home.promises.p6T": "W całej Holandii",
-  "home.promises.p6": "Ekipy tam, gdzie jest praca, zaplanowane pod Twój harmonogram."
+  "home.promises.p6": "Ekipy tam, gdzie jest praca, zaplanowane pod Twój harmonogram.",
+  "home.rooms.penthouse": "Penthouse",
+  "home.rooms.penthouseText": "Zaokrąglone ściany i skośny sufit bez widocznej spoiny.",
+  "home.rooms.hotel": "Apartament hotelowy",
+  "home.rooms.hotelText": "Ciche ściany, sufit podwieszany z wnękami świetlnymi i płyty do pomieszczeń mokrych.",
+  "home.rooms.apartment": "Mieszkanie",
+  "home.rooms.apartmentText": "Ściany z profili, izolacja i gładkie tynki, gotowe na podłogę i kuchnię.",
+  "home.rooms.clinic": "Klinika",
+  "home.rooms.clinicText": "Izolowane ściany, zlicowane ościeżnice i bezspoinowe sufity.",
+  "home.rooms.office": "Biuro",
+  "home.rooms.officeText": "Sufity akustyczne i ściany działowe gotowe na szkło.",
+  "home.rooms.lobby": "Hol wejściowy",
+  "home.rooms.lobbyText": "Podwójna wysokość, czyste linie i światło wbudowane w sufit.",
+  "home.rooms.up": "Piętro wyżej",
+  "home.rooms.down": "Piętro niżej",
+  "home.rooms.close": "Zamknij"
 }

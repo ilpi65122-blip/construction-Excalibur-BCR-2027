@@ -263,5 +263,20 @@
   "home.promises.p5T": "Crews that speak your language",
   "home.promises.p5": "English, Dutch and Polish on site.",
   "home.promises.p6T": "Across the Netherlands",
-  "home.promises.p6": "Crews where the job is, planned against your schedule."
+  "home.promises.p6": "Crews where the job is, planned against your schedule.",
+  "home.rooms.penthouse": "Penthouse",
+  "home.rooms.penthouseText": "Curved walls and a sloped ceiling without a visible joint.",
+  "home.rooms.hotel": "Hotel suite",
+  "home.rooms.hotelText": "Quiet walls, a dropped ceiling with light coves and a wet-room lining.",
+  "home.rooms.apartment": "Apartment",
+  "home.rooms.apartmentText": "Stud walls, insulation and smooth plaster, ready for the floor and the kitchen.",
+  "home.rooms.clinic": "Clinic",
+  "home.rooms.clinicText": "Insulated walls, flush door frames and seamless ceilings.",
+  "home.rooms.office": "Office",
+  "home.rooms.officeText": "Acoustic ceilings and partitions ready for the glass.",
+  "home.rooms.lobby": "Lobby",
+  "home.rooms.lobbyText": "Double height, clean lines and light built into the ceiling.",
+  "home.rooms.up": "One floor up",
+  "home.rooms.down": "One floor down",
+  "home.rooms.close": "Close"
 }

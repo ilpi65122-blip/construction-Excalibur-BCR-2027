@@ -179,6 +179,13 @@ html.motion .marquee--rev .marquee-track {
   }
 }
 
+/* pages melt into each other where the browser can do it */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 /* slow zoom on hero images */
 html.motion .kenburns {
   animation: kenburns 22s ease-out both;

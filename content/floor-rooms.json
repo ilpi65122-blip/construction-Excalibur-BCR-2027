@@ -1,0 +1,11 @@
+{
+  "_note": "WEB-0022: what is behind each floor of the example tower. Generated stand-in images (PH-FLOOR-*), not real projects.",
+  "rooms": [
+    { "key": "penthouse", "from": 15, "to": 15 },
+    { "key": "hotel", "from": 12, "to": 14 },
+    { "key": "apartment", "from": 8, "to": 11 },
+    { "key": "clinic", "from": 5, "to": 7 },
+    { "key": "office", "from": 2, "to": 4 },
+    { "key": "lobby", "from": 1, "to": 1 }
+  ]
+}
