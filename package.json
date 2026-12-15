@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "build:production": "astro build && node scripts/check-placeholders.mjs dist",
+    "build:preview": "astro build && node scripts/build-preview.mjs",
     "preview": "astro preview",
     "test": "vitest run",
     "typecheck": "astro check && tsc -p service/tsconfig.json",
