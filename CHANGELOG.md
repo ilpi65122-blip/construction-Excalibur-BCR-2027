@@ -1,6 +1,9 @@
 # Changelog — 01 Website + hub
 
 ## Unreleased
+- One visual style for every page: dark glass header, brass gold, one headline type, quiet image labels, film grain, and an evening photo behind each closing section (WEB-0022).
+- New phone menu, footer, 404 page and form feedback, photo cards on About and Freelancers, one header on every page; titles and layouts checked at phone, tablet and desktop widths (WEB-0022).
+- Photo-real home page: the hero tower finishes floor by floor as you scroll, a real-looking truck, a drive out of the trailer, a room behind every floor, and an own photo in every section and on every page; the WebGL scenes are gone (WEB-0022).
 - The 3D truck looks more like a real one: rounded cab with raked windscreen, chrome grille and rims, LED lights, tyre tread, fuel tank, exhaust, trailer contour marking and side rails (WEB-0021).
 - Home page rebuilt after the reference video: 3D crane lifts the steel-beam I out of the name, split-screen truck road, door portal, 5-image street time-lapse with a 001–640 day counter, 15-floor picker that steps inside (WEB-0019).
 - One-step VPS install for all four apps (`deploy/vps/`), tested with all four running together; site service rebuilds now work under the systemd sandbox and certificate renewals reach port 80 (HUB-0016).

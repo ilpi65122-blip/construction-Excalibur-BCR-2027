@@ -104,3 +104,141 @@ test('S6 moving tiers show one step line with one step lit; static shows a capti
   expect(await look('no-preference')).toEqual({ stepsVisible: true, lit: 1, captions: 0 });
   expect(await look('reduce')).toEqual({ stepsVisible: false, lit: 1, captions: 5 });
 });
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`WEB-0022 a floor opens its own room, not the S6 images (${reducedMotion})`, async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion, viewport: { width: 1440, height: 900 } });
+    const p = await ctx.newPage();
+    await p.goto('/en/');
+    await p.locator('[data-floor][data-level="09"]').click();
+    const dialog = p.locator('[data-rooms]');
+    await expect(dialog).toBeVisible();
+    await expect(p.locator('[data-rooms-level]')).toHaveText('Level 09');
+    await expect(p.locator('.room.on')).toHaveAttribute('data-room-view', 'apartment');
+    await p.locator('[data-rooms-go="15"]').click();
+    await expect(p.locator('.room.on')).toHaveAttribute('data-room-view', 'penthouse');
+    await expect(p.locator('[data-rooms-up]')).toBeDisabled();
+    await p.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await ctx.close();
+  });
+}
+
+test('WEB-0022 no two sections of the home page show the same photo', async ({ page }) => {
+  await page.goto('/en/');
+  const dup = await page.locator('main').evaluate((m) => {
+    const seen = new Map<string, Set<string>>();
+    m.querySelectorAll<HTMLImageElement>('img').forEach((im) => {
+      const src = im.getAttribute('src') ?? im.dataset.src ?? '';
+      const where = im.closest('section[id], dialog')?.id || 'rooms';
+      seen.set(src, (seen.get(src) ?? new Set()).add(where));
+    });
+    return [...seen].filter(([, w]) => w.size > 1).map(([s]) => s.split('/').pop());
+  });
+  // The street runs on on purpose: out of the truck (S3), the time-lapse (S4), then its finished tower (S5).
+  expect(dup.sort()).toEqual(['street-1.webp', 'street-5.webp']);
+});
+
+/** Titles in three languages: no word may break in the middle or run off the screen. */
+for (const width of [375, 768, 1024, 1440]) {
+  test(`WEB-0022 titles fit at ${width} px in en, nl and pl`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const ctx = await browser.newContext({ viewport: { width, height: 820 } });
+    const p = await ctx.newPage();
+    const bad: string[] = [];
+    for (const lang of ['en', 'nl', 'pl']) {
+      await p.goto(`/${lang}/`);
+      const links = await p
+        .locator('header a[href]')
+        .evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
+      const pages = [...new Set(links)].filter((h) => h.startsWith(`/${lang}/`));
+      for (const path of pages) {
+        await p.goto(path);
+        await p.evaluate(() => document.fonts.ready);
+        const found = await p.evaluate(() => {
+          const out: string[] = [];
+          for (const el of document.querySelectorAll<HTMLElement>('main h1, main h2, main h3, main .big')) {
+            if (el.closest('.sr-only, dialog:not([open])')) continue;
+            const sideways = el.closest('.track');
+            const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            while (walk.nextNode()) {
+              const node = walk.currentNode as Text;
+              for (const m of node.data.matchAll(/[^\s-]+/g)) {
+                const r = document.createRange();
+                r.setStart(node, m.index);
+                r.setEnd(node, m.index + m[0].length);
+                const boxes = [...r.getClientRects()].filter((b) => b.width > 1);
+                if (new Set(boxes.map((b) => Math.round(b.top))).size > 1) out.push(`broken: ${m[0]}`);
+                else if (!sideways && boxes.some((b) => b.right > innerWidth + 1))
+                  out.push(`cut off: ${m[0]}`);
+              }
+            }
+          }
+          return out;
+        });
+        bad.push(...found.map((f) => `${path} ${f}`));
+      }
+    }
+    expect(bad).toEqual([]);
+    await ctx.close();
+  });
+}
+
+test('WEB-0022 phone menu covers the screen, Escape closes it', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });
+  const p = await ctx.newPage();
+  await p.goto('/en/');
+  await p.locator('details.mobile summary').click();
+  const panel = p.locator('details.mobile ul');
+  await expect(panel).toBeVisible();
+  const box = (await panel.boundingBox())!;
+  expect(Math.round(box.width)).toBe(375);
+  expect(Math.round(box.height)).toBe(667);
+  for (const a of await panel.locator('a').all()) await expect(a).toBeInViewport({ ratio: 1 });
+  await p.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await p.locator('details.mobile summary').click();
+  await panel.getByRole('link', { name: 'About' }).click();
+  await expect(p).toHaveURL(/\/en\/about\/$/);
+  await ctx.close();
+});
+
+test('WEB-0022 an empty form marks the fields and goes to the first one', async ({ page }) => {
+  await page.goto('/en/contact/');
+  const form = page.locator('[data-lead-form]');
+  await form.locator('button[type=submit]').click();
+  await expect(form.locator('[name=name]')).toBeFocused();
+  await expect(form.locator('[aria-invalid=true]')).toHaveCount(2);
+  await form.locator('[name=name]').fill('Test');
+  await expect(form.locator('[aria-invalid=true]')).toHaveCount(1);
+});
+
+test('WEB-0022 the 404 page offers the way back in three languages', async ({ page }) => {
+  const res = await page.goto('/en/does-not-exist/');
+  expect(res!.status()).toBe(404);
+  for (const l of ['en', 'nl', 'pl'])
+    await expect(page.locator(`li[lang=${l}] a[href="/${l}/"]`)).toBeVisible();
+});
+
+test('WEB-0022 nothing is wider than the screen, and the hero button is on it', async ({ browser }) => {
+  test.setTimeout(120_000);
+  for (const [width, height] of [
+    [320, 640],
+    [375, 812],
+    [667, 375],
+    [812, 375],
+    [768, 1024],
+    [1024, 768],
+    [1920, 1080],
+  ]) {
+    const ctx = await browser.newContext({ viewport: { width, height } });
+    const p = await ctx.newPage();
+    for (const path of ['', 'projects/', 'contractors/', 'freelancers/', 'about/', 'contact/', 'privacy/']) {
+      await p.goto(`/en/${path}`);
+      const extra = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(extra, `/en/${path} at ${width} px`).toBeLessThanOrEqual(0);
+      if (!path) await expect(p.locator('#lift .pill')).toBeInViewport({ ratio: 1 });
+    }
+    await ctx.close();
+  }
+});

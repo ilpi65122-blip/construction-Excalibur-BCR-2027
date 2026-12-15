@@ -10,6 +10,8 @@ export function initLeadForms(root: ParentNode = document): void {
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     const d = form.dataset;
 
+    form.addEventListener('input', (ev) => (ev.target as Element).removeAttribute('aria-invalid'));
+
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const fd = new FormData(form);
@@ -24,6 +26,12 @@ export function initLeadForms(root: ParentNode = document): void {
       if (problem) {
         status.dataset.state = 'error';
         status.textContent = problem === 'email' ? d.msgEmail! : d.msgRequired!;
+        // mark the fields that need attention and go to the first one
+        const wrong = (problem === 'email' ? ['email'] : ['name', 'email'])
+          .map((n) => form.querySelector<HTMLInputElement>(`[name="${n}"]`)!)
+          .filter((el) => problem === 'email' || !el.value.trim());
+        wrong.forEach((el) => el.setAttribute('aria-invalid', 'true'));
+        wrong[0]?.focus();
         return;
       }
       button.disabled = true; // edge case: no double send

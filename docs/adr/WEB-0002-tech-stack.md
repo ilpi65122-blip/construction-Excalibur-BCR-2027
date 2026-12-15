@@ -56,3 +56,7 @@ Node 24 LTS. Pin exact versions in `package-lock.json`.
 - The placeholder guard (R-PH1) is a build step: the production build fails if any page references `assets/placeholder/`.
 - The website runs one small Node process (the site service) next to nginx; if it is down, pages still load and forms show the e-mail fallback (R-F2).
 - If GSAP's licence terms change, ScrollTrigger can be replaced by native scroll-driven animations (CSS `animation-timeline`) section by section.
+
+## Amendment (proposed, WEB-0022, 15 Dec 2026)
+
+Three.js is removed. Geo rejected the look of the 3D scenes; the scroll story now uses layered photos, CSS transforms and a 2D canvas. Astro, GSAP and the three tiers stay. Waiting for Geo's sign-off with the PR.

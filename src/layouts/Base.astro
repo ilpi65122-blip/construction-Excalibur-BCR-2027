@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/motion.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { LANGS, pathFor, t, type Lang, type PageKey } from '../lib/i18n';
@@ -70,6 +71,7 @@ const ogLocale = { en: 'en_GB', nl: 'nl_NL', pl: 'pl_PL' }[lang];
                   ? 'full'
                   : 'lite';
           d.setAttribute('data-tier', tier);
+          if (tier !== 'static') d.classList.add('motion'); // WEB-0020: hide reveal elements from first paint
         } catch {
           d.setAttribute('data-tier', 'static');
         }
@@ -81,10 +83,14 @@ const ogLocale = { en: 'en_GB', nl: 'nl_NL', pl: 'pl_PL' }[lang];
     <a class="skip" href="#main">
       {t(lang, 'nav.skip')}
     </a>
-    <Header lang={lang} page={page} sub={sub} overlay={page === 'home'} />
+    <Header lang={lang} page={page} sub={sub} overlay />
     <main id="main">
       <slot />
     </main>
     <Footer lang={lang} />
+    <script>
+      import { initMotion } from '../scripts/motion';
+      initMotion();
+    </script>
   </body>
 </html>

@@ -22,7 +22,11 @@
   --display: 'Archivo Variable', 'Archivo', 'Arial Narrow', sans-serif;
   --fog: #e6e8eb;
   --navy: #121821;
-  --paint: #c08d24;
+  /* WEB-0022: one gold everywhere, the one of the signed logo on dark; brass for larger pieces */
+  --paint: #d4a646;
+  --brass: linear-gradient(165deg, #f3d183 0%, #d4a646 46%, #b98527 100%);
+  --glass: rgba(12, 17, 25, 0.62);
+  --hairline: rgba(255, 255, 255, 0.16);
   color-scheme: light;
 }
 *,
@@ -60,12 +64,15 @@ a:hover {
 h1,
 h2,
 h3 {
-  font-weight: 900;
+  font-family: var(--display);
+  font-stretch: 78%;
+  font-weight: 850;
   line-height: 1.05;
   letter-spacing: -0.01em;
   margin: 0 0 0.5em;
   overflow-wrap: break-word;
   hyphens: manual;
+  text-wrap: balance;
 }
 h1 {
   font-size: clamp(2.2rem, 6vw, 4.5rem);
@@ -151,7 +158,15 @@ p {
   z-index: 2;
 }
 .label-tag--ph {
-  background: #ffe066;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 6px 10px;
+  backdrop-filter: blur(8px);
 }
 
 /* WEB-0019 shared display type and pill button */
@@ -172,7 +187,7 @@ p {
   font: 700 0.95rem/1 var(--font);
   padding: 0.85em 0.95em 0.85em 1.3em;
   border-radius: 999px;
-  background: var(--paint);
+  background: var(--brass);
   color: var(--ink);
   text-decoration: none;
   border: 0;
@@ -205,4 +220,27 @@ p {
 .pill--ink:hover {
   background: var(--paper);
   color: var(--ink);
+}
+
+/* short pages: the footer stays at the bottom of the screen */
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+body > main {
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+/* fine film grain over everything, so large dark and light areas do not look flat */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }

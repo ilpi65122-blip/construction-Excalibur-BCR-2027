@@ -1,0 +1,29 @@
+---
+/**
+ * WEB-0020 endless band of words. The words appear once for readers; the moving copy is aria-hidden.
+ * The band only moves under html.motion (src/styles/motion.css).
+ */
+interface Props {
+  words: string[];
+  reverse?: boolean;
+  class?: string;
+}
+const { words, reverse, class: cls } = Astro.props;
+---
+
+<div class:list={['marquee', { 'marquee--rev': reverse }, cls]}>
+  <div class="marquee-track">
+    {words.map((w) => (
+      <span>
+        {w}
+        <i class="star" aria-hidden="true"></i>
+      </span>
+    ))}
+    {[...words, ...words, ...words].map((w) => (
+      <span aria-hidden="true">
+        {w}
+        <i class="star"></i>
+      </span>
+    ))}
+  </div>
+</div>
