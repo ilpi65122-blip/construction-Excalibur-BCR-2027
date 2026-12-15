@@ -1,6 +1,7 @@
 # Changelog — 01 Website + hub
 
 ## Unreleased
+- Inner pages rebuilt with full-screen heroes and moving sections, home trades as stacking full-screen chapters, site-wide scroll motion (WEB-0020); the 3D truck gets a real European cab, see-through windows, chrome grille, lights, guard rails and tyre tread (WEB-0021, replaces the first WEB-0021 truck from hub PR 25).
 - Home page rebuilt after the reference video: 3D crane lifts the steel-beam I out of the name, split-screen truck road, door portal, 5-image street time-lapse with a 001–640 day counter, 15-floor picker that steps inside (WEB-0019).
 - One-step VPS install for all four apps (`deploy/vps/`), tested with all four running together; site service rebuilds now work under the systemd sandbox and certificate renewals reach port 80 (HUB-0016).
 - Time-lapse steps 2 and 4 get their own photoreal images; before/after shows its own room, finished, with a worker in hi-vis (WEB-0018).
