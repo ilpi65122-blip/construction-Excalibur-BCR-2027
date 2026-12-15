@@ -1,231 +1,535 @@
 ---
+/**
+ * Inner pages. WEB-0020: Projects, Contractors, Freelancers, About and Contact get a dark hero,
+ * moving sections and cards; Privacy and Imprint stay plain text pages.
+ */
 import { pathFor, t, type Lang, type PageKey } from '../lib/i18n';
 import { COMPANY } from '../lib/company';
 import { SHOWCASES } from '../lib/showcases';
 import services from '../../content/services.json';
+import tower from '../../content/tower.json';
 import LeadForm from './LeadForm.astro';
+import PageHero from './PageHero.astro';
+import Marquee from './Marquee.astro';
+import Blueprint from './sections/Blueprint.astro';
+import '../styles/pages.css';
 interface Props {
   lang: Lang;
   page: PageKey;
 }
 const { lang, page } = Astro.props;
-const _ = (k: string) => t(lang, k);
+const _ = (k: string, v?: Record<string, string | number>) => t(lang, k, v);
+const ILL = '/assets/illustrations';
+/** One generated stand-in per service, until real site photos arrive (labelled Illustration). */
+const SERVICE_IMG: Record<string, string> = {
+  drywall: 'room-2-frame',
+  ceilings: 'room-4-ceiling',
+  insulation: 'room-3-board',
+  finishing: 'room-5-handover',
+  staffing: 'room-1-measure',
+};
+const serviceWords = services.services.map((s) => _(`services.${s}`));
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const words = (s: string) => s.split(' ');
 ---
 
-<div class="wrap page">
-  {page === 'about' && (
-    <article>
-      <h1>{_('about.title')}</h1>
-      <p class="lead">{_('about.lead')}</p>
-      <h2>{_('about.modelTitle')}</h2>
-      <p>{_('about.model')}</p>
-      <div class="flow" aria-hidden="true">
-        <span>{_('home.model.contractor')}</span>
-        <span class="arrow">→</span>
-        <span class="mid">{_('home.model.company')}</span>
-        <span class="arrow">→</span>
-        <span>{_('home.model.freelancers')}</span>
-      </div>
-      <h2>{_('about.areaTitle')}</h2>
-      <p>{_('about.area')}</p>
-      <p>
-        <a class="btn" href={pathFor(lang, 'contact')}>
-          {_('cta.quote')}
-        </a>{' '}
-        <a class="btn btn--ghost" href={pathFor(lang, 'freelancers')}>
-          {_('cta.join')}
-        </a>
-      </p>
-    </article>
-  )}
-  {page === 'contractors' && (
-    <article>
-      <h1>{_('contractors.title')}</h1>
-      <p class="lead">{_('contractors.lead')}</p>
-      <h2>{_('contractors.whatTitle')}</h2>
-      <ul class="tiles">
-        {services.services.map((s) => (
-          <li>{_(`services.${s}`)}</li>
-        ))}
-      </ul>
-      <h2>{_('contractors.billTitle')}</h2>
-      <p>{_('contractors.bill')}</p>
-      <h2 id="quote">{_('contractors.formTitle')}</h2>
-      <LeadForm lang={lang} kind="quote" />
-    </article>
-  )}
-  {page === 'freelancers' && (
-    <article>
-      <h1>{_('freelancers.title')}</h1>
-      <p class="lead">{_('freelancers.lead')}</p>
-      <h2>{_('freelancers.howTitle')}</h2>
-      <p>{_('freelancers.how')}</p>
-      <h2>{_('freelancers.payTitle')}</h2>
-      <p>{_('freelancers.pay')}</p>
-      <h2 id="apply">{_('freelancers.formTitle')}</h2>
-      <LeadForm lang={lang} kind="freelancer" />
-    </article>
-  )}
-  {page === 'projects' && (
-    <article>
-      <h1>{_('projects.title')}</h1>
-      <p class="lead">{_('projects.lead')}</p>
-      {SHOWCASES.length === 0 ? (
-        <p class="soon">{_('projects.soon')}</p>
-      ) : (
-        <ul class="cards">
-          {SHOWCASES.map((s) => (
-            <li>
-              <a href={pathFor(lang, 'projects', s.slug)}>
-                <strong>{s.title[lang]}</strong>
-                <span>
-                  {s.place} · {s.year}
+{page === 'contractors' && (
+  <>
+    <PageHero
+      lang={lang}
+      kicker={_('contractors.kicker')}
+      title={_('contractors.title')}
+      lead={_('contractors.lead')}
+      image={`${ILL}/office-finished.webp`}
+      placeholder="PH-HERO-CONTRACTORS"
+      primary={{ href: '#quote', label: _('cta.quote') }}
+      secondary={{ href: '#process', label: _('contractors.processTitle') }}
+    />
+    <Marquee words={serviceWords} class="marquee--gold" />
+
+    <section class="pg pg--light">
+      <div class="wrap">
+        <header class="pg-head" data-reveal>
+          <p class="eyebrow">01</p>
+          <h2 class="mega mega--md">{_('contractors.whatTitle')}</h2>
+          <p class="lead">{_('contractors.whatLead')}</p>
+        </header>
+        <ul class="svc" data-stagger>
+          {services.services.map((s, i) => (
+            <li class="svc-card" data-spot data-tilt>
+              <figure>
+                <img
+                  src={`${ILL}/${SERVICE_IMG[s]}.webp`}
+                  alt=""
+                  width="1024"
+                  height="688"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="label-tag label-tag--ph" data-placeholder={`PH-SERVICE-${s.toUpperCase()}`}>
+                  {_('label.illustration')}
                 </span>
-              </a>
+              </figure>
+              <div class="svc-body">
+                <span class="num">{pad2(i + 1)}</span>
+                <h3>{_(`services.${s}`)}</h3>
+                <p>{_(s === 'staffing' ? 'contractors.staffing' : `home.trades.${s}`)}</p>
+              </div>
             </li>
           ))}
         </ul>
-      )}
-    </article>
-  )}
-  {page === 'contact' && (
-    <article>
-      <h1>{_('contact.title')}</h1>
-      <p class="lead">{_('contact.lead')}</p>
-      <dl class="facts">
-        <dt>{_('contact.email')}</dt>
-        <dd>
-          <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
-        </dd>
-        <dt>{_('contact.phone')}</dt>
-        <dd>{COMPANY.phone}</dd>
-        {COMPANY.whatsapp && (
-          <>
-            <dt>{_('contact.whatsapp')}</dt>
-            <dd>
-              <a href={`https://wa.me/${COMPANY.whatsapp.replace(/\D/g, '')}`}>{COMPANY.whatsapp}</a>
-            </dd>
-          </>
-        )}
-      </dl>
-      <h2>{_('cta.quote')}</h2>
-      <LeadForm lang={lang} kind="quote" />
-    </article>
-  )}
-  {page === 'privacy' && (
-    <article>
-      <h1>{_('privacy.title')}</h1>
-      <p class="lead">{_('privacy.lead')}</p>
-      <h2>{_('privacy.formsTitle')}</h2>
-      <p>{_('privacy.forms')}</p>
-      <h2>{_('privacy.cookiesTitle')}</h2>
-      <p>{_('privacy.cookies')}</p>
-      <h2>{_('privacy.rightsTitle')}</h2>
-      <p>{_('privacy.rights')}</p>
-      <p>
-        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
-      </p>
-    </article>
-  )}
-  {page === 'imprint' && (
-    <article>
-      <h1>{_('imprint.title')}</h1>
-      <dl class="facts">
-        <dt>{_('imprint.company')}</dt>
-        <dd>{COMPANY.name}</dd>
-        <dt>{_('imprint.address')}</dt>
-        <dd>{COMPANY.address}</dd>
-        <dt>{_('imprint.kvk')}</dt>
-        <dd>{COMPANY.kvk}</dd>
-        <dt>{_('imprint.btw')}</dt>
-        <dd>{COMPANY.btw}</dd>
-        <dt>{_('imprint.email')}</dt>
-        <dd>
-          <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
-        </dd>
-      </dl>
-    </article>
-  )}
-</div>
+      </div>
+    </section>
 
-<style>
-  article > h2 {
-    margin-top: 1.6em;
-    font-size: clamp(1.4rem, 3vw, 2rem);
-  }
-  .tiles {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 12px;
-  }
-  .tiles li {
-    border: 2px solid var(--ink);
-    padding: 18px;
-    font-weight: 900;
-    font-size: 1.15rem;
-    border-left: 8px solid var(--accent);
-  }
-  .flow {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    font-weight: 900;
-    margin: 0 0 1em;
-  }
-  .flow span:not(.arrow) {
-    border: 2px solid var(--ink);
-    padding: 10px 14px;
-  }
-  .flow .mid {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-  }
-  .arrow {
-    color: var(--accent);
-    font-size: 1.4rem;
-  }
-  .facts {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 8px 24px;
-    margin: 0 0 2em;
-  }
-  .facts dt {
-    font-weight: 700;
-  }
-  .facts dd {
-    margin: 0;
-  }
-  .cards {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 16px;
-  }
-  .cards a {
-    display: grid;
-    gap: 6px;
-    padding: 20px;
-    border: 2px solid var(--grey-2);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .soon {
-    font-weight: 700;
-    font-size: 1.2rem;
-  }
-  @media (max-width: 520px) {
-    .facts {
-      grid-template-columns: 1fr;
-      gap: 2px;
-    }
-    .facts dd {
-      margin-bottom: 10px;
-    }
-  }
-</style>
+    <section class="pg pg--ink bill">
+      <div class="wrap bill-in">
+        <div>
+          <header class="pg-head" data-reveal>
+            <p class="eyebrow">02</p>
+            <h2 class="mega mega--md">{_('contractors.billTitle')}</h2>
+            <p class="lead lead--dark">{_('contractors.bill')}</p>
+          </header>
+          <div class="rate-pair" data-stagger>
+            <article class="rate" data-spot>
+              <span class="rate-unit">m²</span>
+              <h3>{_('contractors.perM2Title')}</h3>
+              <p>{_('contractors.perM2')}</p>
+            </article>
+            <article class="rate" data-spot>
+              <span class="rate-unit">{_('unit.hours')}</span>
+              <h3>{_('contractors.perHourTitle')}</h3>
+              <p>{_('contractors.perHour')}</p>
+            </article>
+          </div>
+        </div>
+        <figure class="bon" data-reveal="right" data-tilt data-spot>
+          <span class="bon-stamp">{_('contractors.bon.example')}</span>
+          <header>
+            <strong>{_('contractors.bon.title')}</strong>
+            <span>{_('contractors.bon.week')}</span>
+          </header>
+          <table>
+            <tbody>
+              <tr>
+                <td>{_('contractors.bon.r1')}</td>
+                <td>186 m²</td>
+              </tr>
+              <tr>
+                <td>{_('contractors.bon.r2')}</td>
+                <td>64 m²</td>
+              </tr>
+              <tr>
+                <td>{_('contractors.bon.r3')}</td>
+                <td>142 m²</td>
+              </tr>
+              <tr>
+                <td>{_('contractors.bon.r4')}</td>
+                <td>22 {_('unit.hours')}</td>
+              </tr>
+            </tbody>
+          </table>
+          <figcaption>
+            <span class="sig" aria-hidden="true"></span>
+            {_('contractors.bon.sign')}
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="pg pg--light" id="process">
+      <div class="wrap">
+        <header class="pg-head" data-reveal>
+          <p class="eyebrow">03</p>
+          <h2 class="mega mega--md">{_('contractors.processTitle')}</h2>
+        </header>
+        <ol class="process" data-stagger>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <li>
+              <span class="process-n">{pad2(n)}</span>
+              <h3>{_(`contractors.step${n}T`)}</h3>
+              <p>{_(`contractors.step${n}`)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="pg pg--gold form-sec" id="quote">
+      <div class="wrap form-grid">
+        <div data-reveal="left">
+          <h2 class="mega mega--md">{_('contractors.formTitle')}</h2>
+          <p class="lead lead--ink">{_('contractors.formLead')}</p>
+          <Blueprint kind="wall" draw />
+        </div>
+        <div class="form-card" data-reveal="right">
+          <LeadForm lang={lang} kind="quote" />
+        </div>
+      </div>
+    </section>
+  </>
+)}
+
+{page === 'freelancers' && (
+  <>
+    <PageHero
+      lang={lang}
+      kicker={_('freelancers.kicker')}
+      title={_('freelancers.title')}
+      lead={_('freelancers.lead')}
+      image={`${ILL}/room-2-frame.webp`}
+      placeholder="PH-HERO-FREELANCERS"
+      primary={{ href: '#apply', label: _('freelancers.formTitle') }}
+      secondary={{ href: '#pay', label: _('freelancers.payTitle') }}
+    />
+    <Marquee words={services.trades.map((s) => _(`trades.${s}`))} class="marquee--gold" />
+
+    <section class="pg pg--light">
+      <div class="wrap">
+        <header class="pg-head" data-reveal>
+          <p class="eyebrow">01</p>
+          <h2 class="mega mega--md">{_('freelancers.howTitle')}</h2>
+          <p class="lead">{_('freelancers.how')}</p>
+        </header>
+        <ul class="perks" data-stagger>
+          {[1, 2, 3, 4].map((n) => (
+            <li class="perk" data-spot>
+              <span class="perk-ico" aria-hidden="true">
+                {pad2(n)}
+              </span>
+              <h3>{_(`freelancers.why${n}T`)}</h3>
+              <p>{_(`freelancers.why${n}`)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg pg--ink" id="pay">
+      <div class="wrap">
+        <header class="pg-head" data-reveal>
+          <p class="eyebrow">02</p>
+          <h2 class="mega mega--md">{_('freelancers.payTitle')}</h2>
+          <p class="lead lead--dark">{_('freelancers.pay')}</p>
+        </header>
+        <ol class="cycle" data-stagger>
+          {[1, 2, 3, 4].map((n) => (
+            <li>
+              <span class="cycle-n">{n}</span>
+              <p>{_(`freelancers.cycle${n}`)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="pg pg--light">
+      <div class="wrap">
+        <header class="pg-head" data-reveal>
+          <p class="eyebrow">03</p>
+          <h2 class="mega mega--md">{_('freelancers.tradesTitle')}</h2>
+        </header>
+        <ul class="trade-chips" data-stagger>
+          {services.trades.map((s) => (
+            <li data-spot>
+              <Blueprint kind={s as 'drywall' | 'ceilings' | 'insulation' | 'finishing'} draw />
+              <strong>{_(`trades.${s}`)}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg pg--gold form-sec" id="apply">
+      <div class="wrap form-grid">
+        <div data-reveal="left">
+          <h2 class="mega mega--md">{_('freelancers.formTitle')}</h2>
+          <p class="lead lead--ink">{_('freelancers.formLead')}</p>
+        </div>
+        <div class="form-card" data-reveal="right">
+          <LeadForm lang={lang} kind="freelancer" />
+        </div>
+      </div>
+    </section>
+  </>
+)}
+
+{page === 'about' && (
+  <>
+    <PageHero
+      lang={lang}
+      kicker={_('about.kicker')}
+      title={_('about.title')}
+      lead={_('about.lead')}
+      image={`${ILL}/tower-dusk.webp`}
+      placeholder="PH-HERO-ABOUT"
+      primary={{ href: pathFor(lang, 'contact'), label: _('cta.quote') }}
+      secondary={{ href: pathFor(lang, 'freelancers'), label: _('cta.join') }}
+    />
+
+    <section class="pg pg--light statement-sec">
+      <div class="wrap">
+        <p class="statement" data-highlight>
+          {words(_('about.statement')).map((w) => (
+            <>
+              <span class="w">{w}</span>{' '}
+            </>
+          ))}
+        </p>
+      </div>
+    </section>
+
+    <section class="pg pg--ink">
+      <div class="wrap">
+        <header class="pg-head" data-reveal>
+          <p class="eyebrow">01</p>
+          <h2 class="mega mega--md">{_('about.modelTitle')}</h2>
+          <p class="lead lead--dark">{_('about.model')}</p>
+        </header>
+        <ol class="chain-big" data-stagger>
+          <li>
+            <span class="chain-n">A</span>
+            <strong>{_('home.model.contractor')}</strong>
+            <span>{_('home.model.contractorText')}</span>
+          </li>
+          <li class="mid">
+            <span class="chain-n">B</span>
+            <strong>{_('home.model.company')}</strong>
+            <span>{_('home.model.companyText')}</span>
+          </li>
+          <li>
+            <span class="chain-n">C</span>
+            <strong>{_('home.model.freelancers')}</strong>
+            <span>{_('home.model.freelancersText')}</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="pg pg--light">
+      <div class="wrap">
+        <header class="pg-head" data-reveal>
+          <p class="eyebrow">02</p>
+          <h2 class="mega mega--md">{_('about.valuesTitle')}</h2>
+        </header>
+        <ul class="values" data-stagger>
+          {[1, 2, 3].map((n) => (
+            <li data-spot data-tilt>
+              <span class="value-n">{pad2(n)}</span>
+              <h3>{_(`about.v${n}T`)}</h3>
+              <p>{_(`about.v${n}`)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg pg--gold">
+      <div class="wrap area">
+        <div data-reveal="left">
+          <h2 class="mega mega--md">{_('about.areaTitle')}</h2>
+          <p class="lead lead--ink">{_('about.area')}</p>
+          <p class="phero-cta">
+            <a class="pill pill--ink" href={pathFor(lang, 'contact')}>
+              {_('cta.quote')}
+              <i aria-hidden="true"></i>
+            </a>
+          </p>
+        </div>
+        <ul class="langs-big" data-stagger aria-label={_('about.langsLabel')}>
+          <li>EN</li>
+          <li>NL</li>
+          <li>PL</li>
+        </ul>
+      </div>
+    </section>
+  </>
+)}
+
+{page === 'projects' && (
+  <>
+    <PageHero
+      lang={lang}
+      kicker={_('projects.kicker')}
+      title={_('projects.title')}
+      lead={_('projects.lead')}
+      image={`${ILL}/street-5.webp`}
+      placeholder="PH-HERO-PROJECTS"
+      primary={{ href: pathFor(lang, 'contact'), label: _('cta.quote') }}
+    />
+    <section class="pg pg--light">
+      <div class="wrap">
+        {SHOWCASES.length > 0 && (
+          <ul class="cards-big" data-stagger>
+            {SHOWCASES.map((s) => (
+              <li data-spot data-tilt>
+                <a href={pathFor(lang, 'projects', s.slug)}>
+                  <strong>{s.title[lang]}</strong>
+                  <span>
+                    {s.place} · {s.year}
+                  </span>
+                  <i aria-hidden="true">→</i>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div class="soon-grid">
+          <header class="pg-head" data-reveal>
+            <p class="eyebrow">{SHOWCASES.length === 0 ? _('projects.soon') : _('projects.streetKicker')}</p>
+            <h2 class="mega mega--md">{_('projects.streetTitle')}</h2>
+            <p class="lead">{_('projects.soonText')}</p>
+          </header>
+          <div class="scrub" data-scrub data-reveal="scale">
+            {tower.stills.map((name, i) => (
+              <img
+                src={`${ILL}/${name}.webp`}
+                alt=""
+                width="1600"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+                class={i === tower.stills.length - 1 ? 'on' : undefined}
+              />
+            ))}
+            <span class="label-tag label-tag--ph" data-placeholder="PH-STREET-TIMELAPSE">
+              {_('label.illustration')}
+            </span>
+            <ol class="scrub-ticks" aria-hidden="true">
+              {tower.stills.map((_n, i) => (
+                <li class={i === tower.stills.length - 1 ? 'on' : undefined}>{pad2(i + 1)}</li>
+              ))}
+            </ol>
+            <label class="scrub-range">
+              <span class="sr-only">{_('projects.dragHint')}</span>
+              <input
+                type="range"
+                min="1"
+                max={tower.stills.length}
+                value={tower.stills.length}
+                step="1"
+                data-scrub-range
+              />
+            </label>
+          </div>
+          <p class="hint" data-reveal>
+            ← {_('projects.dragHint')} →
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="pg pg--gold">
+      <div class="wrap area">
+        <div data-reveal="left">
+          <h2 class="mega mega--md">{_('home.close.line')}</h2>
+          <p class="lead lead--ink">{_('home.close.text')}</p>
+        </div>
+        <p class="phero-cta" data-reveal="right">
+          <a class="pill pill--ink" href={pathFor(lang, 'contact')}>
+            {_('cta.quote')}
+            <i aria-hidden="true"></i>
+          </a>
+        </p>
+      </div>
+    </section>
+  </>
+)}
+
+{page === 'contact' && (
+  <>
+    <PageHero
+      lang={lang}
+      kicker={_('contact.kicker')}
+      title={_('contact.title')}
+      lead={_('contact.lead')}
+      image={`${ILL}/room-5-handover.webp`}
+      placeholder="PH-HERO-CONTACT"
+      primary={{ href: '#form', label: _('cta.quote') }}
+    />
+    <section class="pg pg--light">
+      <div class="wrap">
+        <ul class="reach" data-stagger>
+          <li data-spot data-tilt>
+            <span class="reach-k">{_('contact.email')}</span>
+            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          </li>
+          <li data-spot data-tilt>
+            <span class="reach-k">{_('contact.phone')}</span>
+            <span>{COMPANY.phone}</span>
+          </li>
+          {COMPANY.whatsapp && (
+            <li data-spot data-tilt>
+              <span class="reach-k">{_('contact.whatsapp')}</span>
+              <a href={`https://wa.me/${COMPANY.whatsapp.replace(/\D/g, '')}`}>{COMPANY.whatsapp}</a>
+            </li>
+          )}
+        </ul>
+        <header class="pg-head" data-reveal>
+          <h2 class="mega mega--md">{_('contact.nextTitle')}</h2>
+        </header>
+        <ol class="process process--3" data-stagger>
+          {[1, 2, 3].map((n) => (
+            <li>
+              <span class="process-n">{pad2(n)}</span>
+              <p>{_(`contact.next${n}`)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+    <section class="pg pg--gold form-sec" id="form">
+      <div class="wrap form-grid">
+        <div data-reveal="left">
+          <h2 class="mega mega--md">{_('cta.quote')}</h2>
+          <p class="lead lead--ink">{_('contractors.formLead')}</p>
+        </div>
+        <div class="form-card" data-reveal="right">
+          <LeadForm lang={lang} kind="quote" />
+        </div>
+      </div>
+    </section>
+  </>
+)}
+
+{(page === 'privacy' || page === 'imprint') && (
+  <div class="wrap page">
+    {page === 'privacy' && (
+      <article>
+        <h1>{_('privacy.title')}</h1>
+        <p class="lead">{_('privacy.lead')}</p>
+        <h2>{_('privacy.formsTitle')}</h2>
+        <p>{_('privacy.forms')}</p>
+        <h2>{_('privacy.cookiesTitle')}</h2>
+        <p>{_('privacy.cookies')}</p>
+        <h2>{_('privacy.rightsTitle')}</h2>
+        <p>{_('privacy.rights')}</p>
+        <p>
+          <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        </p>
+      </article>
+    )}
+    {page === 'imprint' && (
+      <article>
+        <h1>{_('imprint.title')}</h1>
+        <dl class="facts">
+          <dt>{_('imprint.company')}</dt>
+          <dd>{COMPANY.name}</dd>
+          <dt>{_('imprint.address')}</dt>
+          <dd>{COMPANY.address}</dd>
+          <dt>{_('imprint.kvk')}</dt>
+          <dd>{COMPANY.kvk}</dd>
+          <dt>{_('imprint.btw')}</dt>
+          <dd>{COMPANY.btw}</dd>
+          <dt>{_('imprint.email')}</dt>
+          <dd>
+            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          </dd>
+        </dl>
+      </article>
+    )}
+  </div>
+)}
+
+<script>
+  import { initPages } from '../scripts/pages';
+  initPages();
+</script>

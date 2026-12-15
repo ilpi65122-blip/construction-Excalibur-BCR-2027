@@ -11,6 +11,7 @@ import tower from '../../content/tower.json';
 import Hero from './sections/Hero.astro';
 import Truck from './sections/Truck.astro';
 import Blueprint from './sections/Blueprint.astro';
+import Marquee from './Marquee.astro';
 import iObject from '../assets/brand/excalibur-bcr-i-object.svg?raw';
 import '../styles/home.css';
 interface Props {
@@ -23,6 +24,13 @@ const ILL = '/assets/illustrations';
 const street = tower.stills; // same street, same camera, five stages
 const rooms = ['room-1-measure', 'room-2-frame', 'room-3-board', 'room-4-ceiling', 'room-5-handover'];
 const steps = [1, 2, 3, 4, 5];
+/** WEB-0020: one generated stand-in per trade, until real site photos arrive (labelled Illustration). */
+const TRADE_IMG: Record<string, string> = {
+  drywall: 'room-2-frame',
+  ceilings: 'room-4-ceiling',
+  insulation: 'room-3-board',
+  finishing: 'room-5-handover',
+};
 const floors = [...tower.floors].reverse(); // top floor first in the DOM (reading order top → bottom)
 const DEFAULT_LEVEL = '07';
 const iMark = iObject
@@ -355,17 +363,74 @@ const pad3 = (n: number) => String(n).padStart(3, '0');
   </div>
 </section>
 
-<!-- S10 trades, one panel each -->
+<!-- WEB-0020 band of services between the before/after and the trades -->
+<Marquee words={services.services.map((x) => _(`services.${x}`))} class="home-marquee" />
+
+<!-- S10 trades: one full-screen chapter each; the chapters stack on scroll in the moving tiers -->
 <section id="trades" class="s10" data-story="panels" aria-label={_('home.services.title')}>
   {services.trades.map((tr, i) => (
-    <article class={`panel panel--${['gold', 'ink', 'light', 'blue'][i % 4]}`}>
+    <article class={`panel panel--${['gold', 'ink', 'light', 'blue'][i % 4]}`} data-panel>
       <div class="wrap panel-in">
-        <h3 class="mega">{_(`trades.${tr}`)}</h3>
-        <p>{_(`home.trades.${tr}`)}</p>
-        <Blueprint kind={tr as 'drywall' | 'ceilings' | 'insulation' | 'finishing'} />
+        <div class="panel-copy">
+          <p class="panel-idx">
+            <b>{String(i + 1).padStart(2, '0')}</b>
+            <span>/ {String(services.trades.length).padStart(2, '0')}</span>
+          </p>
+          <h3 class="mega panel-title" data-fill>
+            {_(`trades.${tr}`)}
+          </h3>
+          <p class="panel-lead">{_(`home.trades.${tr}`)}</p>
+          <ul class="panel-scope" data-stagger>
+            {[1, 2, 3].map((n) => (
+              <li>{_(`home.tradeScope.${tr}${n}`)}</li>
+            ))}
+          </ul>
+          <a class="panel-link" href={pathFor(lang, 'contractors')}>
+            {_('home.trades.more')} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="panel-visual">
+          <figure class="panel-photo" data-spot data-tilt>
+            <img
+              src={`${ILL}/${TRADE_IMG[tr]}.webp`}
+              alt=""
+              width="1024"
+              height="688"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="label-tag label-tag--ph" data-placeholder={`PH-TRADE-${tr.toUpperCase()}`}>
+              {_('label.illustration')}
+            </span>
+          </figure>
+          <div class="panel-draw">
+            <Blueprint kind={tr as 'drywall' | 'ceilings' | 'insulation' | 'finishing'} draw />
+          </div>
+        </div>
       </div>
     </article>
   ))}
+</section>
+
+<!-- WEB-0020 why contractors work with us -->
+<section id="why" class="s10b" aria-labelledby="s10b-title">
+  <div class="wrap">
+    <header class="s10b-head" data-reveal>
+      <h2 id="s10b-title" class="mega">
+        {_('home.promises.title')}
+      </h2>
+      <p>{_('home.promises.lead')}</p>
+    </header>
+    <ul class="promises" data-stagger>
+      {[1, 2, 3, 4, 5, 6].map((n) => (
+        <li data-spot>
+          <span class="p-n">{String(n).padStart(2, '0')}</span>
+          <h3>{_(`home.promises.p${n}T`)}</h3>
+          <p>{_(`home.promises.p${n}`)}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>
 
 <!-- S11 closing call -->

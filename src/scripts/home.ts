@@ -32,6 +32,7 @@ export async function initHome(): Promise<void> {
   street(ScrollTrigger, pinOk);
   inside(ScrollTrigger, pinOk);
   model(gsap);
+  panels(gsap, ScrollTrigger);
 
   if (tier === 'full') {
     // The 3D intro loads after first paint (R-P1); the loader counts while it does.
@@ -298,4 +299,34 @@ function initBeforeAfter() {
   const box = range?.closest<HTMLElement>('.ba');
   if (!range || !box) return;
   range.addEventListener('input', () => box.style.setProperty('--split', `${range.value}%`));
+}
+
+/* ---------- S10 trades (WEB-0020): titles fill as they arrive; on wide screens each chapter sinks under the next ---------- */
+
+function panels(gsap: typeof import('gsap').gsap, ScrollTrigger: ST) {
+  const list = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  list.forEach((panel) => {
+    const title = panel.querySelector<HTMLElement>('[data-fill]');
+    if (!title) return;
+    title.style.setProperty('--fill', '0%');
+    ScrollTrigger.create({
+      trigger: panel,
+      start: 'top 80%',
+      end: 'top 15%',
+      scrub: true,
+      onUpdate: (st) => title.style.setProperty('--fill', `${(st.progress * 100).toFixed(1)}%`),
+    });
+  });
+  // Same condition as the sticky rule in home.css.
+  if (!window.matchMedia('(min-width: 901px) and (min-height: 680px)').matches) return;
+  list.forEach((panel, i) => {
+    const next = list[i + 1];
+    if (!next) return;
+    gsap.to(panel, {
+      scale: 0.92,
+      '--dim': 0.55,
+      ease: 'none',
+      scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true },
+    });
+  });
 }
