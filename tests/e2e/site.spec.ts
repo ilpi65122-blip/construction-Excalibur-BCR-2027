@@ -138,3 +138,48 @@ test('WEB-0022 no two sections of the home page show the same photo', async ({ p
   // The street runs on on purpose: out of the truck (S3), the time-lapse (S4), then its finished tower (S5).
   expect(dup.sort()).toEqual(['street-1.webp', 'street-5.webp']);
 });
+
+/** Titles in three languages: no word may break in the middle or run off the screen. */
+for (const width of [375, 768, 1024, 1440]) {
+  test(`WEB-0022 titles fit at ${width} px in en, nl and pl`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const ctx = await browser.newContext({ viewport: { width, height: 820 } });
+    const p = await ctx.newPage();
+    const bad: string[] = [];
+    for (const lang of ['en', 'nl', 'pl']) {
+      await p.goto(`/${lang}/`);
+      const links = await p
+        .locator('header a[href]')
+        .evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
+      const pages = [...new Set(links)].filter((h) => h.startsWith(`/${lang}/`));
+      for (const path of pages) {
+        await p.goto(path);
+        await p.evaluate(() => document.fonts.ready);
+        const found = await p.evaluate(() => {
+          const out: string[] = [];
+          for (const el of document.querySelectorAll<HTMLElement>('main h1, main h2, main h3, main .big')) {
+            if (el.closest('.sr-only, dialog:not([open])')) continue;
+            const sideways = el.closest('.track');
+            const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            while (walk.nextNode()) {
+              const node = walk.currentNode as Text;
+              for (const m of node.data.matchAll(/[^\s-]+/g)) {
+                const r = document.createRange();
+                r.setStart(node, m.index);
+                r.setEnd(node, m.index + m[0].length);
+                const boxes = [...r.getClientRects()].filter((b) => b.width > 1);
+                if (new Set(boxes.map((b) => Math.round(b.top))).size > 1) out.push(`broken: ${m[0]}`);
+                else if (!sideways && boxes.some((b) => b.right > innerWidth + 1))
+                  out.push(`cut off: ${m[0]}`);
+              }
+            }
+          }
+          return out;
+        });
+        bad.push(...found.map((f) => `${path} ${f}`));
+      }
+    }
+    expect(bad).toEqual([]);
+    await ctx.close();
+  });
+}

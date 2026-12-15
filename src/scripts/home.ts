@@ -145,17 +145,19 @@ function inside(ScrollTrigger: ST, pin: boolean) {
   if (!sec) return;
   const frames = [...sec.querySelectorAll<HTMLElement>('.frame')];
   const steps = [...sec.querySelectorAll<HTMLElement>('.steps li')];
+  const show = (p: number) => {
+    frames.forEach((f, i) => (f.style.opacity = String(frameOpacity(p, i, frames.length))));
+    const now = Math.round(p * (frames.length - 1));
+    steps.forEach((li, i) => li.classList.toggle('on', i === now));
+  };
+  show(0); // before the first scroll event the last frame (the finished room) would lie on top
   ScrollTrigger.create({
     trigger: sec,
     start: 'top top',
     end: pin ? '+=250%' : 'bottom top',
     pin,
     scrub: true,
-    onUpdate: (st) => {
-      frames.forEach((f, i) => (f.style.opacity = String(frameOpacity(st.progress, i, frames.length))));
-      const now = Math.round(st.progress * (frames.length - 1));
-      steps.forEach((li, i) => li.classList.toggle('on', i === now));
-    },
+    onUpdate: (st) => show(st.progress),
   });
 }
 

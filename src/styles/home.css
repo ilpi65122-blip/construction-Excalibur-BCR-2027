@@ -202,12 +202,19 @@ html:not([data-tier='static']) .t-band {
   display: flex;
   flex-direction: column;
 }
+/* side by side inside the band: two rows would be cut off at its edges */
+html:not([data-tier='static']) .t-cards {
+  flex-wrap: nowrap;
+}
+html:not([data-tier='static']) .card {
+  min-height: min(270px, 34svh);
+}
 .card h3 {
   font-family: var(--display);
   font-stretch: 75%;
   font-weight: 900;
   text-transform: uppercase;
-  font-size: 1.6rem;
+  font-size: 1.3rem;
 }
 .card p {
   font-size: 0.92rem;
@@ -259,7 +266,7 @@ html:not([data-tier='static']) .t-band {
   text-transform: uppercase;
   font-size: clamp(2.2rem, 6vh, 4rem);
   line-height: 0.95;
-  max-width: 11ch;
+  max-width: 16ch;
 }
 
 /* S3 out of the truck */
@@ -346,6 +353,9 @@ html[data-tier='static'] .doors {
   line-height: 0.88;
 }
 .s3-text p {
+  text-shadow:
+    0 0 10px rgba(0, 0, 0, 0.9),
+    0 1px 24px rgba(0, 0, 0, 0.9);
   margin-inline: auto;
   max-width: 44ch;
   font-size: clamp(1rem, 1.4vw, 1.25rem);
@@ -490,7 +500,7 @@ html[data-tier='static'] .s4-stage {
 html[data-tier='static'] .s4 .frames {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(220px, 17vw)), 1fr));
   gap: 8px;
 }
 html[data-tier='static'] .s4 .frame {
@@ -577,8 +587,8 @@ html[data-tier='static'] .phases {
   font-stretch: 62%;
   font-weight: 900;
   text-transform: uppercase;
-  font-size: clamp(2.4rem, 5vw, 4.6rem);
-  line-height: 0.9;
+  font-size: clamp(2.2rem, 3.7vw, 3.8rem);
+  line-height: 0.95;
 }
 .floor-name {
   font-family: var(--display);
@@ -861,8 +871,9 @@ html.motion .room.on {
   .s4-count {
     z-index: 1;
   }
-  html.motion .panel-title[data-fill] {
-    -webkit-text-stroke-width: 1px;
+  .floor-name:empty,
+  .floor-room:empty {
+    display: none;
   }
   .s5-copy {
     position: static;
@@ -936,7 +947,7 @@ html[data-tier='static'] .s6-stage {
   height: auto;
   padding: 80px var(--pad) 40px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(220px, 17vw)), 1fr));
   gap: 8px;
 }
 html[data-tier='static'] .s6 .frame {
@@ -1025,9 +1036,19 @@ html[data-tier='static'] .glass .steps {
   font-stretch: 62%;
   font-weight: 900;
   text-transform: uppercase;
-  font-size: clamp(5rem, 19vw, 19rem);
+  font-size: clamp(3rem, 19vw, 19rem);
   line-height: 0.8;
   color: var(--accent-on-dark);
+}
+:lang(pl) .s7-copy .w {
+  font-size: clamp(3rem, 15.5vw, 16rem);
+}
+@media (max-width: 800px) {
+  :lang(en) .s7-copy .w,
+  :lang(nl) .s7-copy .w,
+  :lang(pl) .s7-copy .w {
+    font-size: 15vw;
+  }
 }
 .s7-copy p {
   max-width: 52ch;
@@ -1283,6 +1304,14 @@ html.motion .panel-title[data-fill] {
   -webkit-background-clip: text;
   background-clip: text;
 }
+@media (max-width: 800px) {
+  /* small outlined letters overlap into a blot: plain titles on a phone */
+  html.motion .panel-title[data-fill] {
+    color: var(--fg);
+    -webkit-text-stroke-width: 0;
+    background: none;
+  }
+}
 .panel-lead {
   font-size: clamp(1.1rem, 1.6vw, 1.35rem);
   max-width: 34ch;
@@ -1470,7 +1499,7 @@ html.motion .panel-title[data-fill] {
   width: 100%;
 }
 .s11 .mega {
-  max-width: 9ch;
+  max-width: min(100%, 14ch);
 }
 .s11 .buttons {
   display: flex;

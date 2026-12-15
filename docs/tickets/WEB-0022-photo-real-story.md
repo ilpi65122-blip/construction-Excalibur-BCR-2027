@@ -19,6 +19,9 @@ gate: human sign-off on the PR
 - The WebGL intro (`intro3d.ts`, `gl-kit.ts`), the loader and the `three` dependency are removed. The full tier now means more particles and sparks.
 - Fixed: the Menu button ran off the screen at 375 px.
 
+## Quality pass (Geo, 15 Dec 2026: "be more careful and professional")
+Found by looking at every home section in en, nl and pl, and fixed: cards under the truck cut off; "VERDIEPING", "WYKOŃCZENIA?" and "Opdrachtgevers" broken or cut; the S6 sequence opened on the finished room; the crane crossed out "BCR"; outlined trade titles blotted on phones; people cropped out of phone hero photos. A new e2e test checks every title on the pages in the menu, in three languages at 375, 768, 1024 and 1440 px.
+
 ## Images
 Generated with GPT Image 2.6 on Geo's account, all labelled "Illustration" with a `PH-…` id (R-PH1). They are stand-ins, never presented as Excalibur projects; real site photos replace them.
 

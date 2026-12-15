@@ -897,6 +897,12 @@ html.motion .phero-scroll span {
   .phero-img img {
     object-position: 80% 50%;
   }
+  .phero-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(8, 12, 18, 0.85) 25%, rgba(8, 12, 18, 0.6) 55%, transparent 78%);
+  }
   .svc,
   .rate-pair,
   .perks,
@@ -926,5 +932,15 @@ html.motion .phero-scroll span {
   .page .facts {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+}
+
+/* the longest title word is 14 letters (Opdrachtgevers) and has to fit on a phone */
+@media (max-width: 700px) {
+  .phero-title {
+    font-size: clamp(2.2rem, 13vw, 5.5rem);
+  }
+  :lang(nl) .phero-title {
+    font-size: clamp(2.2rem, 12.4vw, 5.2rem);
   }
 }
